@@ -1,0 +1,19 @@
+---
+- name: Install Spaceman
+  # Official homebrew/cask name. Bare `spaceman` is an unrelated menu-bar
+  # Spaces utility, and the anomalyco/tap cask would need a tap + brew trust
+  # for no gain. greedy: the cask marks itself auto_updates (see
+  # tasks/browsers.yml) so cask handling stays uniform.
+  community.general.homebrew_cask:
+    name: anomaly-spaceman
+    state: latest
+    greedy: true
+
+- name: Stow Spaceman dotfiles
+  # restow (--no-folding): Spaceman keeps state, logs and control.sock next to
+  # config.toml, so ~/Library/Application Support/Spaceman must stay a real
+  # directory with only config.toml linked.
+  ansible.builtin.import_tasks: stow.yml
+  vars:
+    stow_package: spaceman
+    stow_mode: restow

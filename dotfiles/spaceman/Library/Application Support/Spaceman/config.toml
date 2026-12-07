@@ -1,0 +1,244 @@
+# Spaceman configuration schema version. Only version 1 is accepted.
+version = 1
+
+# Optional UI preferences. The non-activating Workspace HUD capsule is on by default.
+# hud_style is "icons" (each workspace's number and its apps' icons, the default) or
+# "layouts" (each workspace's layout with app icons). hud_position is "bottom" (just above
+# the Dock, the default) or "top" (just below the menu bar). update_channel is "stable"
+# (releases, the default) or "dev" (a build of every change merged to dev).
+[settings]
+hud = false
+hud_style = "icons"
+hud_position = "bottom"
+update_channel = "stable"
+# Whether explicit keyboard/ctl focus actions move the mouse pointer: "off" (default) leaves
+# it alone, "display" warps it when it is not on the target's display, and "window" warps it
+# when it is outside the newly focused window (on an empty target workspace, the display).
+# mouse_follows_focus = "off"
+# Whether a horizontal trackpad swipe steps through workspaces (default: true). Set to false
+# to leave the gesture to macOS.
+# trackpad_swipe = true
+# How many fingers trigger the workspace swipe: 3 (default) or 4 (for Accessibility "Three
+# Finger Drag", leaving three-finger gestures to macOS).
+# trackpad_swipe_fingers = 3
+# How far a horizontal workspace swipe must travel across the trackpad, as a whole percentage
+# of its width from 3 to 40 (default: 15). Covers both three- and four-finger swipes.
+# trackpad_swipe_threshold = 15
+# Suppress application scrolling and post-swipe momentum during recognized workspace swipes
+# while tiling (default: true). Set to false to let swipes also scroll the window underneath.
+# trackpad_swipe_suppress_scroll = true
+# How the menu bar icon looks: "full" (default) draws a glyph for each display, "compact"
+# one glyph for the focused workspace, and "off" hides it (open Spaceman again for Settings).
+# menu_bar_icon = "full"
+# Automatically pause tiling (and restore windows) when only a built-in laptop display is
+# connected, and resume automatically when an external display reconnects (default: false).
+# Desktop Macs with no built-in display are never auto-paused.
+pause_on_builtin_display = false
+# Give each connected display its own independent workspaces 1-10 (default: false, which
+# shares 1-10 across displays with 1-5 on main and 6-10 on secondary).
+per_display_workspaces = false
+# Center a window that is alone on its display (or in Fullscreen Layout) at this width;
+# 0 (the default) lets it fill the display. 320 through 16384 points.
+single_window_max_width = 0
+# The same for its height; with both, the window is centered on both axes.
+# 0 (the default) or 320 through 16384 points.
+single_window_max_height = 0
+# The order the Workspace HUD, the menu bar menu and three-finger swipes list workspaces in.
+# Listed workspaces come first; the rest follow as 1-10, then A-Z. It never enables a letter.
+# workspace_order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
+
+# Optional spacing in points, all 0 by default: inner (0-48) between tiled windows, and
+# outer (0-128) as padding at every screen edge. top, bottom, left and right (0-128) each
+# override outer for their edge, a 0 included, so leave out the edges that should follow it.
+[settings.gaps]
+inner = 0
+outer = 0
+
+[[rules]]
+bundle_id = "company.thebrowser.dia"
+action = "route"
+workspace = 1
+
+[[rules]]
+bundle_id = "com.github.wez.wezterm"
+action = "route"
+workspace = 2
+
+[[rules]]
+bundle_id = "com.brave.Browser"
+action = "route"
+workspace = 3
+
+[[rules]]
+bundle_id = "md.obsidian"
+action = "route"
+workspace = 4
+
+[[rules]]
+bundle_id = "com.anysphere.sand"
+action = "route"
+workspace = 5
+
+[[rules]]
+bundle_id = "com.anthropic.claudefordesktop"
+action = "route"
+workspace = 6
+# top = 0
+# bottom = 0
+# left = 0
+# right = 0
+
+# Rules are optional, ordered, and first-match wins. Every matcher present in a
+# rule must match: bundle_id and title exactly, title_contains as a
+# case-insensitive part of the title. Valid actions are "float", "pin",
+# "tile", "route", and "ignore". "tile" tiles a window Spaceman would otherwise
+# float as a dialog or a built-in floating utility; "pin" floats a window and
+# shows it on every workspace.
+#
+# Without a rule, a short list of utilities (Stickies, Calculator, System
+# Settings, 1Password and others in src/defaults.rs) floats at its own size.
+# [[rules]]
+# bundle_id = "com.apple.Stickies"
+# action = "tile"
+
+# [[rules]]
+# bundle_id = "pl.maketheweb.cleanshotx"
+# action = "pin"
+
+# [[rules]]
+# bundle_id = "com.apple.Safari"
+# title_contains = "Work —"
+# action = "route"
+# workspace = 3
+
+# Applications that insist on positioning their own windows are best ignored:
+# never tiled, never owned by a workspace, never moved or parked.
+# [[rules]]
+# bundle_id = "com.granola.app"
+# action = "ignore"
+
+# [[rules]]
+# bundle_id = "com.example.Application"
+# title = "Preferences"
+# action = "float"
+
+# [[rules]]
+# bundle_id = "com.tinyspeck.slackmacgap"
+# action = "route"
+# workspace = 2
+# windows = "all" routes every new Slack window here, not only the first one.
+
+# Named workspaces A-Z are opt-in. Configuring one registers Option+letter to
+# switch and Option+Shift+letter to move the focused window there.
+# [[rules]]
+# bundle_id = "ai.opencode.desktop"
+# action = "route"
+# workspace = "D"
+
+# Workspace entries are optional and set monitor, launch, or both.
+# monitor accepts "main", "secondary", a display UUID, or an exact display name
+# from `spaceman displays`. launch accepts a macOS bundle ID: switching to that
+# workspace focuses its window there or opens the app when it has no windows.
+# [[workspaces]]
+# workspace = 9
+# monitor = "main"
+
+# [[workspaces]]
+# workspace = 2
+# launch = "com.tinyspeck.slackmacgap"
+
+# [[workspaces]]
+# workspace = "D"
+# monitor = "main"
+
+# 1-6 on the external monitor, 7-9 on the laptop screen. This relies on macOS
+# Displays settings making the external monitor the main display, so the
+# built-in one is "secondary". Without an external monitor, everything falls
+# back to main. Workspace 10 keeps the default (secondary).
+[[workspaces]]
+workspace = 1
+monitor = "main"
+
+[[workspaces]]
+workspace = 2
+monitor = "main"
+
+[[workspaces]]
+workspace = 3
+monitor = "main"
+
+[[workspaces]]
+workspace = 4
+monitor = "main"
+
+[[workspaces]]
+workspace = 5
+monitor = "main"
+
+[[workspaces]]
+workspace = 6
+monitor = "main"
+
+[[workspaces]]
+workspace = 7
+monitor = "secondary"
+
+[[workspaces]]
+workspace = 8
+monitor = "secondary"
+
+[[workspaces]]
+workspace = 9
+monitor = "secondary"
+
+# Shortcuts are optional and left commented out, so copying this file keeps every
+# built-in shortcut. Bindings use `spaceman ctl` commands and replace the built-in
+# shortcut on the same chord; "none" unbinds one. Set defaults = false to register
+# only these bindings. Changes register live without a restart. Every chord needs alt, cmd,
+# or ctrl, so a plain letter can never be hijacked. Avoid a bare-Option chord such
+# as "alt+left": it replaces macOS's Option+arrow word jump in every text field.
+#
+# modifier moves every built-in shortcut at once ("alt" by default; Shift is added by
+# the built-in Move shortcuts). Plain Cmd isn't offered in Settings, only here, and it
+# takes over Cmd+1-0, Cmd+H/J/K/L, Cmd+`, Cmd+-/=//, and Cmd+Shift+1-0/F/Space in every app.
+[shortcuts]
+modifier = "cmd"
+
+[shortcuts.bindings]
+"shift+cmd+-" = "resize shrink"
+"cmd+-" = "none"
+"shift+cmd+=" = "resize grow"
+"cmd+=" = "none"
+# defaults = true
+# option_click_keep_visible = true
+#
+# [shortcuts.bindings]
+# "alt+shift+ctrl+left" = "focus left"
+# "alt+shift+ctrl+right" = "focus right"
+# "alt+shift+b" = "balance"
+# "ctrl+alt+w" = "resize width 1200"
+
+# Labs are experimental features, each off by default. scratchpad = true adds an
+# i3/sway-style Scratchpad: Option+Shift+\ hides the focused window in it and
+# Option+\ summons it centred on the focused display (or hides it again).
+# activity = true adds Settings › Activity, the live arrangement log and
+# doctor diagnostics; with it off the pane stays out of Settings.
+# focus_follows_mouse = true focuses the tile the pointer comes to rest on,
+# without a click; floats, the Scratchpad and the menu bar are never hovered.
+# window_overlay = true dims the window under the pointer while Option+Shift is
+# held on its own and shows a card on it: float, pin, Fullscreen Layout, swap and
+# send-to-workspace buttons that act on that window without focusing it.
+# command_tab = true gives Command+Tab to Spaceman while tiling runs: a quick press
+# goes to the previous window on any workspace; native Command+Tab comes back the
+# moment Spaceman pauses, quits or crashes (spaceman ctl restore-command-tab, too).
+# swipe_scrub = true turns trackpad workspace swipes into an interactive Workspace
+# HUD picker: glide across multiple workspaces (or back to cancel) while fingers
+# stay down, and commit one workspace switch when you lift.
+#
+# [labs]
+# scratchpad = false
+# activity = false
+# focus_follows_mouse = false
+# window_overlay = false
+# command_tab = false
+# swipe_scrub = false

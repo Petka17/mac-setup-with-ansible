@@ -169,5 +169,6 @@ To add a new tool's config: create `dotfiles/<tool>/<path-relative-to-home>/...`
 3. Copy ssh keys
 4. Import gpg private key
 5. Grant skhd Accessibility permission, then run `skhd --restart-service`
-6. Run `colima` when you need it
-7. Install browser extensions: Vimium, Measure Everything
+6. Open Spaceman (`open /Applications/Spaceman.app`) and grant it Accessibility permission
+7. Run `colima` when you need it
+8. Install browser extensions: Vimium, Measure Everything

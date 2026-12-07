@@ -144,6 +144,10 @@
       ansible.builtin.import_tasks: tasks/skhd.yml
       tags: [skhd]
 
+    - name: Spaceman
+      ansible.builtin.import_tasks: tasks/spaceman.yml
+      tags: [spaceman]
+
     - name: Ledger
       ansible.builtin.import_tasks: tasks/ledger.yml
       tags: [ledger]
