@@ -16,7 +16,7 @@
 #           new files are always picked up. A `creates` guard can't work here (it
 #           would freeze the package after the first file is linked), so
 #           changed_when is false. (zsh, scripts, starship, git, gnupg, skhd,
-#           claude-code, opencode, grok)
+#           claude-code, opencode, grok, spaceman)
 #
 #   seed    --no-folding, no --restow: link once, then never touch — the tool
 #           rewrites the file in place and re-stowing would conflict. Guarded by
