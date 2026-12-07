@@ -14,9 +14,11 @@ qmk/
 
 ## Layout
 
-GACS home row mods (Cmd, Alt, Ctrl, Shift from pinky to index) on the base
+SAGC home row mods (Shift, Alt, Cmd, Ctrl from pinky to index) on the base
 layer, and on the Symbols layer's left home row to pair with its numpad.
-Tuned with Chordal Hold, Permissive Hold, and Flow Tap. Thumbs:
+Tuned with Chordal Hold, Permissive Hold, and Flow Tap; the Ctrl (F, J) and
+Shift (A, ;) keys use Hold On Other Key Press instead, so Ctrl+A and capitals
+need no pause. Thumbs:
 `— · Space · Nav | Sym · Backspace · —`; the outer thumbs are empty, so mods
 come only from the home rows. Holding Nav and Sym together gives the Monitor
 layer, where `F` or `J` sends F20: skhd runs `~/.local/bin/monitor-switch`,

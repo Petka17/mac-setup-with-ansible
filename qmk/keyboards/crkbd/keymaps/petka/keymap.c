@@ -7,23 +7,23 @@ enum layers {
     _MON, // Nav + Sym held together: monitor input switch
 };
 
-// Home row mods, GACS: Cmd, Alt, Ctrl, Shift from pinky to index.
-#define HM_A LGUI_T(KC_A)
+// Home row mods, SAGC: Shift, Alt, Cmd, Ctrl from pinky to index.
+#define HM_A LSFT_T(KC_A)
 #define HM_S LALT_T(KC_S)
-#define HM_D LCTL_T(KC_D)
-#define HM_F LSFT_T(KC_F)
-#define HM_J LSFT_T(KC_J)
-#define HM_K LCTL_T(KC_K)
+#define HM_D LGUI_T(KC_D)
+#define HM_F LCTL_T(KC_F)
+#define HM_J LCTL_T(KC_J)
+#define HM_K LGUI_T(KC_K)
 #define HM_L LALT_T(KC_L)
-#define HM_SCLN LGUI_T(KC_SCLN)
+#define HM_SCLN LSFT_T(KC_SCLN)
 
 // The same mods on the Symbols layer's left home row, so they combine with the
 // numpad on the right. Mod-taps can only tap basic keycodes, so ( and ) are
 // stored as 9 and 0 and their taps are sent shifted in process_record_user.
-#define SM_QUOT LGUI_T(KC_QUOT)
+#define SM_QUOT LSFT_T(KC_QUOT)
 #define SM_MINS LALT_T(KC_MINS)
-#define SM_LPRN LCTL_T(KC_9)
-#define SM_RPRN LSFT_T(KC_0)
+#define SM_LPRN LGUI_T(KC_9)
+#define SM_RPRN LCTL_T(KC_0)
 
 // Tap: 4. Hold: Cmd+Shift+4 (macOS area screenshot). LT(0, ...) only borrows
 // the tap-hold machinery; the hold is handled in process_record_user.
@@ -72,6 +72,21 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT_split_
                    '*', '*', '*', '*', '*', '*'
 );
 // clang-format on
+
+// The Ctrl and Shift keys hold as soon as a key on the other hand goes down,
+// without waiting for its release, so Ctrl+A (the tmux prefix) and capitals
+// work without a pause.
+bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case HM_A:
+        case HM_F:
+        case HM_J:
+        case HM_SCLN:
+            return true;
+        default:
+            return false;
+    }
+}
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
