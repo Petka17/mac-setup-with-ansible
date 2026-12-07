@@ -22,7 +22,7 @@ alias vcu="veracrypt --dismount"
 export PASSWORD_STORE_DIR=~/.m/.pass
 
 # Ledger
-export LEDGER_FILE=~/.m/.ledger/main.journal
+export LEDGER_FILE=~/.m/.repos/ledger/main.journal
 alias l="hledger"
 
 # Keybinding
