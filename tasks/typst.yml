@@ -1,0 +1,9 @@
+---
+- name: Install typst
+  # The typst CLI: `typst compile` / `typst watch` from the shell, and the
+  # PDF export behind <leader>Te in Neovim (lua/packages/typst.lua). The editor
+  # side — tinymist (LSP + formatter) and the live-preview server — is not
+  # installed here: Mason and typst-preview.nvim fetch those on first launch.
+  community.general.homebrew:
+    name: typst
+    state: latest

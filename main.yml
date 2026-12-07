@@ -127,6 +127,10 @@
       ansible.builtin.import_tasks: tasks/nvim.yml
       tags: [nvim]
 
+    - name: Typst
+      ansible.builtin.import_tasks: tasks/typst.yml
+      tags: [typst]
+
     - name: Pass utilities
       ansible.builtin.import_tasks: tasks/pass.yml
       tags: [pass]

@@ -55,4 +55,5 @@
   # flips it: reconnect the VPN and re-run.
   ansible.builtin.command: networksetup -setv6off Wi-Fi
   become: true
+  changed_when: true
   when: "'IPv6: Off' not in wifi_info.stdout"

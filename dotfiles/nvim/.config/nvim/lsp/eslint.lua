@@ -39,7 +39,8 @@ local eslint_config_files = {
 -- own (root) directory. Rooting at `apps/pos` made the server resolve
 -- `./tsconfig.base.json` against `apps/pos`, which does not exist.
 local function find_eslint_root(start)
-  local configs = vim.fs.find(eslint_config_files, { path = start, upward = true, limit = math.huge })
+  local configs =
+    vim.fs.find(eslint_config_files, { path = start, upward = true, limit = math.huge })
   if #configs == 0 then
     return nil
   end

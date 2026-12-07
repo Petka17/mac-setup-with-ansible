@@ -32,3 +32,6 @@ require("packages.dbout")
 
 -- Hledger
 require("packages.ledger")
+
+-- Typst (live preview + PDF export)
+require("packages.typst")
