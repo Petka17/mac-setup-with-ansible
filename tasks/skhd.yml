@@ -3,6 +3,11 @@
   community.general.homebrew_tap:
     name: koekeishiya/formulae
 
+- name: Trust skhd formula
+  ansible.builtin.import_tasks: brew_trust.yml
+  vars:
+    brew_trust_formula: koekeishiya/formulae/skhd
+
 - name: Install skhd
   community.general.homebrew:
     name: koekeishiya/formulae/skhd
