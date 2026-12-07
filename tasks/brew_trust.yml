@@ -1,0 +1,13 @@
+---
+# Homebrew refuses to load formulae from non-official taps until they are
+# trusted. Trust a single formula (not the whole tap) so anything else added
+# to the tap later still needs an explicit decision.
+- name: Read Homebrew trust list
+  ansible.builtin.command: brew trust --json=v1
+  register: brew_trust_list
+  changed_when: false
+
+- name: Trust {{ brew_trust_formula }}
+  ansible.builtin.command: brew trust --formula {{ brew_trust_formula }}
+  changed_when: false
+  when: brew_trust_formula not in (brew_trust_list.stdout | from_json).formulae
