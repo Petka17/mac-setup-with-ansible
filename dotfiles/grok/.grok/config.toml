@@ -8,6 +8,7 @@ permission_mode = "ask"
 
 [marketplace]
 official_marketplace_auto_installed = true
+default_skills_installs_purged = true
 
 [[marketplace.sources]]
 name = "xAI Official"
@@ -15,3 +16,9 @@ git = "https://github.com/xai-org/plugin-marketplace.git"
 
 [cli]
 installer = "internal"
+
+[models]
+default = "grok-build"
+
+[privacy]
+privacy_banner_acked = "2026-09-23T22:12:51Z"
