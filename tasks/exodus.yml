@@ -1,0 +1,69 @@
+---
+# No Homebrew cask and no Mac App Store listing exist for Exodus, so the DMG
+# is installed directly. It's a wallet: pin the version and verify the DMG
+# against the SHA256 from Exodus's PGP-signed hashes file
+# https://downloads.exodus.com/releases/hashes-exodus-<version>.txt
+# (key EF2CCD36C16A8B90DA1932E0926DC59FBB75B328, keybase.io/exodusmovement).
+# To upgrade, bump the version and the arm64 .dmg hash.
+# Between bumps the in-app updater keeps it current; this task only
+# reinstalls when the installed version is older than the pinned one.
+- name: Set Exodus release pin
+  ansible.builtin.set_fact:
+    exodus_version: "26.11.11"
+    exodus_dmg_sha256: "d75edb330fec9b687bf5800d8ad4de8e2f7307571f1bb4a0f9690497d67e8a93"
+
+- name: Read installed Exodus version
+  ansible.builtin.command:
+    cmd: defaults read /Applications/Exodus.app/Contents/Info.plist CFBundleShortVersionString
+  register: exodus_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install Exodus {{ exodus_version }}
+  when: >-
+    exodus_installed.rc != 0
+    or exodus_installed.stdout is version(exodus_version, '<')
+  block:
+    - name: Create Exodus download dir
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: exodus
+      register: exodus_tmp
+
+    - name: Download Exodus DMG
+      ansible.builtin.get_url:
+        url: "https://downloads.exodus.com/releases/exodus-macos-arm64-{{ exodus_version }}.dmg"
+        dest: "{{ exodus_tmp.path }}/exodus.dmg"
+        checksum: "sha256:{{ exodus_dmg_sha256 }}"
+        mode: "0644"
+
+    - name: Mount Exodus DMG
+      ansible.builtin.command:
+        cmd: >-
+          hdiutil attach -nobrowse -readonly
+          -mountpoint {{ exodus_tmp.path }}/mnt {{ exodus_tmp.path }}/exodus.dmg
+      changed_when: true
+
+    - name: Remove old Exodus.app
+      ansible.builtin.file:
+        path: /Applications/Exodus.app
+        state: absent
+
+    - name: Copy Exodus.app to /Applications
+      ansible.builtin.command:
+        cmd: ditto {{ exodus_tmp.path }}/mnt/Exodus.app /Applications/Exodus.app
+      changed_when: true
+
+  always:
+    - name: Unmount Exodus DMG
+      ansible.builtin.command:
+        cmd: hdiutil detach {{ exodus_tmp.path }}/mnt
+      changed_when: true
+      failed_when: false
+      when: exodus_tmp.path is defined
+
+    - name: Remove Exodus download dir
+      ansible.builtin.file:
+        path: "{{ exodus_tmp.path }}"
+        state: absent
+      when: exodus_tmp.path is defined

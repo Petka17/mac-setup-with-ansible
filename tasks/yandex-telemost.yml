@@ -1,0 +1,8 @@
+---
+- name: Install Yandex Telemost
+  # greedy: let brew own updates for casks that mark themselves auto_updates
+  # (see tasks/browsers.yml) so cask handling stays uniform.
+  community.general.homebrew_cask:
+    name: yandextelemost
+    state: latest
+    greedy: true

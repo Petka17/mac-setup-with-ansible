@@ -181,6 +181,20 @@
       tags: [veracrypt]
       when: profile == 'personal'
 
+    - name: Raspberry Pi Imager
+      ansible.builtin.import_tasks: tasks/raspberry-pi-imager.yml
+      tags: [rpi_imager]
+      when: profile == 'personal'
+
+    - name: Exodus
+      ansible.builtin.import_tasks: tasks/exodus.yml
+      tags: [exodus]
+      when: profile == 'personal'
+
+    - name: Yandex Telemost
+      ansible.builtin.import_tasks: tasks/yandex-telemost.yml
+      tags: [telemost]
+
     - name: WireGuard
       # After mas: the GUI client is installed from the Mac App Store.
       ansible.builtin.import_tasks: tasks/wireguard.yml

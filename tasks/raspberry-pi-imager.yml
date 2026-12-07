@@ -1,0 +1,8 @@
+---
+- name: Install Raspberry Pi Imager
+  # greedy: let brew own updates for casks that mark themselves auto_updates
+  # (see tasks/browsers.yml) so cask handling stays uniform.
+  community.general.homebrew_cask:
+    name: raspberry-pi-imager
+    state: latest
+    greedy: true
