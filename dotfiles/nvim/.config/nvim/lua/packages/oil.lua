@@ -45,6 +45,20 @@ require("oil").setup({
     ["~"] = { "actions.cd", opts = { scope = "tab" }, desc = ":tcd to the current oil dir" },
     ["gs"] = "actions.change_sort",
     ["gx"] = "actions.open_external",
+    -- Open the entry in Obsidian, which renders markdown (wide tables etc.)
+    -- much better than a buffer does. `gx` still uses the system default app.
+    ["gX"] = {
+      callback = function()
+        local oil = require("oil")
+        local entry = oil.get_cursor_entry()
+        local dir = oil.get_current_dir()
+        if not entry or not dir then
+          return
+        end
+        vim.system({ "open", "-a", "Obsidian", dir .. entry.name })
+      end,
+      desc = "Open the entry in Obsidian",
+    },
     -- Yank the entry's path relative to the cwd (`:.`). Lands in the system
     -- clipboard via `clipboard = "unnamedplus"`; prefix a register to override.
     ["gy"] = {

@@ -34,6 +34,7 @@ require("packages.mason").ensure(
   "basedpyright",
   "ruff",
   "kulala-fmt",
+  "tinymist",
   "sqls"
 )
 
@@ -308,6 +309,12 @@ enable("marksman", "jsonls", "html", "cssls", "yamlls", "lemminx", "taplo")
 -- priority as the other single-language formatters.
 format.register("ruff", 100)
 enable("basedpyright", "ruff")
+
+-- Typst. tinymist provides LSP features and formats via its bundled typstyle
+-- (Typst's only formatter), so it's registered like the other single-language
+-- formatters. Live preview is handled separately (lua/packages/typst.lua).
+format.register("tinymist", 100)
+enable("tinymist")
 
 -- Hledger. hledger-lsp is opt-in and not in Mason; native vim.lsp
 -- silently skips a server whose cmd isn't executable, so this is a no-op when

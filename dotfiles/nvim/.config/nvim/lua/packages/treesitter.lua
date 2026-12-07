@@ -43,6 +43,7 @@ require("nvim-treesitter").install({
   "css",
   "markdown",
   "markdown_inline",
+  "typst",
   -- Misc
   "sql",
   "dockerfile",
