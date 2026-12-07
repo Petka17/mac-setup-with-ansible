@@ -148,15 +148,6 @@
       ansible.builtin.import_tasks: tasks/spaceman.yml
       tags: [spaceman]
 
-    - name: Ledger
-      ansible.builtin.import_tasks: tasks/ledger.yml
-      tags: [ledger]
-      when: profile == 'personal'
-
-    - name: yt-dlp
-      ansible.builtin.import_tasks: tasks/yt-dlp.yml
-      tags: [yt_dlp]
-
     - name: Claude Code
       ansible.builtin.import_tasks: tasks/claude-code.yml
       tags: [claude]
@@ -168,6 +159,20 @@
     - name: Ollama
       ansible.builtin.import_tasks: tasks/ollama.yml
       tags: [ollama]
+
+    - name: Docker
+      ansible.builtin.import_tasks: tasks/docker.yml
+      tags: [docker]
+
+    - name: Ledger
+      ansible.builtin.import_tasks: tasks/ledger.yml
+      tags: [ledger]
+      when: profile == 'personal'
+
+    - name: yt-dlp
+      ansible.builtin.import_tasks: tasks/yt-dlp.yml
+      tags: [yt_dlp]
+      when: profile == 'personal'
 
     - name: Grok Build
       ansible.builtin.import_tasks: tasks/grok.yml
@@ -198,6 +203,7 @@
     - name: Yandex Telemost
       ansible.builtin.import_tasks: tasks/yandex-telemost.yml
       tags: [telemost]
+      when: profile == 'personal'
 
     - name: WireGuard
       # After mas: the GUI client is installed from the Mac App Store.
@@ -205,13 +211,10 @@
       tags: [wireguard]
       when: profile == 'personal'
 
-    - name: Docker
-      ansible.builtin.import_tasks: tasks/docker.yml
-      tags: [docker]
-
     - name: React Native
       ansible.builtin.import_tasks: tasks/react-native.yml
       tags: [react_native]
+      when: profile == 'personal'
 
     - name: AWS CLI
       ansible.builtin.import_tasks: tasks/aws.yml
