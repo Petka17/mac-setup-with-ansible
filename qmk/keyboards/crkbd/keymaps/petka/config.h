@@ -6,6 +6,7 @@
 #define PERMISSIVE_HOLD // another key tapped while a mod-tap is held -> hold
 #define CHORDAL_HOLD    // a mod-tap only holds with a key on the other hand
 #define FLOW_TAP_TERM 150 // while typing fast, mod-taps always tap
+#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY // instant Ctrl and Shift, see keymap.c
 
 // The OLED on the right (non-USB) half shows the layer too.
 #define SPLIT_LAYER_STATE_ENABLE
