@@ -209,6 +209,28 @@ modifier = "cmd"
 "cmd+-" = "none"
 "shift+cmd+=" = "resize grow"
 "cmd+=" = "none"
+# Move window to workspace with Option+N instead of the built-in Cmd+Shift+N,
+# which would take macOS screenshots (Cmd+Shift+3/4/5) away.
+"alt+1" = "move 1"
+"alt+2" = "move 2"
+"alt+3" = "move 3"
+"alt+4" = "move 4"
+"alt+5" = "move 5"
+"alt+6" = "move 6"
+"alt+7" = "move 7"
+"alt+8" = "move 8"
+"alt+9" = "move 9"
+"alt+0" = "move 10"
+"shift+cmd+1" = "none"
+"shift+cmd+2" = "none"
+"shift+cmd+3" = "none"
+"shift+cmd+4" = "none"
+"shift+cmd+5" = "none"
+"shift+cmd+6" = "none"
+"shift+cmd+7" = "none"
+"shift+cmd+8" = "none"
+"shift+cmd+9" = "none"
+"shift+cmd+0" = "none"
 # defaults = true
 # option_click_keep_visible = true
 #
