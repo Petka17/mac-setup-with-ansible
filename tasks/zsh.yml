@@ -12,7 +12,7 @@
 # applying, and it stays available as a permanent per-machine escape hatch.
 - name: Check for pre-existing zsh dotfiles
   ansible.builtin.stat:
-    path: "{{ ansible_env.HOME }}/{{ item }}"
+    path: "{{ ansible_facts.env.HOME }}/{{ item }}"
   loop: [.zshrc, .zprofile, .zshenv]
   register: zsh_dotfiles_stat
 

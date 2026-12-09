@@ -27,4 +27,4 @@
   vars:
     stow_package: docker
     stow_mode: seed
-    stow_creates: "{{ ansible_env.HOME }}/.docker/config.json"
+    stow_creates: "{{ ansible_facts.env.HOME }}/.docker/config.json"

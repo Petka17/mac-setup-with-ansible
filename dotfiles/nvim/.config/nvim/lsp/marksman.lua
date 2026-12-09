@@ -1,6 +1,6 @@
 -- marksman: Markdown LSP (hover, link navigation, document outline).
--- Formatting is owned by prettier via efm, so we disable marksman's own
--- formatting capability to keep the format resolver unambiguous.
+-- Formatting is owned by dprint via efm (see lsp/efm.lua), so we disable
+-- marksman's own formatting capability to keep the format resolver unambiguous.
 ---@type vim.lsp.Config
 return {
   cmd = { "marksman", "server" },

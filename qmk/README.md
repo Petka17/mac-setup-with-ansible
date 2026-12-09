@@ -21,7 +21,7 @@ Shift (A, ;) keys use Hold On Other Key Press instead, so Ctrl+A and capitals
 need no pause. Thumbs:
 `— · Space · Nav | Sym · Backspace · —`; the outer thumbs are empty, so mods
 come only from the home rows. Holding Nav and Sym together gives the Monitor
-layer, where `F` or `J` sends F20: skhd runs `~/.local/bin/monitor-switch`,
+layer, where `F` or `J` sends F20: skhd runs `~/.local/bin/monitor-switch.sh`,
 which switches the BenQ (and its KVM) to the other Mac. The OLEDs show the
 layer name and the underglow colour follows the layer.
 

@@ -13,8 +13,8 @@ The only imperative shell in the whole setup is `bootstrap.sh`, which:
 
 1. Checks that Xcode Command Line Tools are present — they provide `git` and `curl`.
 2. Checks that Homebrew is present — the `community.general.homebrew` module manages _packages_ but cannot install Homebrew itself, so that stays a manual step.
-3. Installs `mise` via Homebrew (if missing) and uses it to install Python 3.11.
-4. Builds an **isolated Ansible** in a venv from that Python.
+3. Installs `mise` via Homebrew (if missing) and uses it to install the Python and `uv` versions pinned in `dotfiles/mise/.config/mise/config.toml` — the same config the playbook later stows into `~/.config/mise/`.
+4. Builds an **isolated Ansible** in a venv (`.ansible/`) from that Python with `uv sync`, at the exact versions locked in `uv.lock` (declared in `pyproject.toml`). uv rebuilds the venv automatically when the Python version in the mise config changes.
 5. Runs `main.yml` against `localhost`.
 
 From there, `main.yml` includes one task file per concern. `tasks/homebrew.yml` only keeps Homebrew itself up to date — installing it is your job (step 2 below).
@@ -59,6 +59,20 @@ The sudo password is prompted on **every** run, even for tag subsets that never 
 
 You can also pass any other `ansible-playbook` flag straight through, e.g. `./bootstrap.sh --check` for a dry run.
 
+## Updating Ansible
+
+Ansible's version is locked in `uv.lock`, so bootstrap never upgrades it behind your back. To move to newer releases, upgrade the lock and commit both files:
+
+```bash
+uv lock --upgrade                       # everything, or:
+uv lock --upgrade-package ansible       # just Ansible (+ what it needs)
+git add pyproject.toml uv.lock
+```
+
+The next `./bootstrap.sh` installs the new versions.
+
+The Python version is pinned in three places that must agree: `python` in `dotfiles/mise/.config/mise/config.toml` (the interpreter bootstrap builds the venv from), `requires-python` in `pyproject.toml`, and `--python` in `.github/workflows/lint.yml`. New ansible-core releases regularly raise their minimum Python, so a Python bump is often what unlocks the next Ansible: change all three, then `uv lock --upgrade`.
+
 ## Machine profiles & local vars
 
 Two profiles exist: `personal` (the default) and `work`. The work profile skips personal-only areas (pass/gnupg, ledger, grok, qmk, veracrypt, raspberry-pi-imager, exodus, aws, mac_apps) and installs a smaller browser set. Profile-scoped lists live in the committed `vars/personal.yml` and `vars/work.yml`.
@@ -76,6 +90,7 @@ cp local.example.yml local.yml   # then edit profile + git identity
 ```plain
 mac-setup-with-ansible/
 ├── bootstrap.sh           # mise + venv + Ansible bootstrap, then runs the playbook
+├── pyproject.toml         # Ansible (+ CI linters) for uv; exact versions in uv.lock
 ├── main.yml               # play: imports each task file, in order
 ├── local.example.yml      # template for gitignored local.yml (profile, git identity)
 ├── vars/                  # profile-scoped vars: personal.yml, work.yml
@@ -149,7 +164,7 @@ Each task file links its package through the shared `tasks/stow.yml` helper rath
   vars:
     stow_package: mise
     stow_mode: fold # fold | restow | seed
-    stow_creates: "{{ ansible_env.HOME }}/.config/mise/config.toml" # fold/seed only
+    stow_creates: "{{ ansible_facts.env.HOME }}/.config/mise/config.toml" # fold/seed only
 ```
 
 The three modes (`fold`, `restow`, `seed`) and when to pick each are documented at the top of `tasks/stow.yml`.

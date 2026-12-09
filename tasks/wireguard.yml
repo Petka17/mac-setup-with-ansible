@@ -38,6 +38,8 @@
   ansible.builtin.command: networksetup -getinfo Wi-Fi
   register: wifi_info
   changed_when: false
+  # Read-only probe: run it in --check too, so the task below can decide.
+  check_mode: false
 
 - name: Turn IPv6 off on Wi-Fi
   # AmneziaVPN's kill switch rejects all outgoing IPv6 (the tunnel and its

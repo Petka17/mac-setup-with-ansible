@@ -15,19 +15,15 @@
   # umask permissions (755) and gpg complains "unsafe permissions on
   # homedir" on every invocation. GnuPG requires 700 here.
   ansible.builtin.file:
-    path: "{{ ansible_env.HOME }}/.gnupg"
+    path: "{{ ansible_facts.env.HOME }}/.gnupg"
     state: directory
     mode: "0700"
 
 - name: Stow gnupg dotfiles
+  # notify on an import is inherited by the imported stow task, which reports
+  # "changed" only when a link actually changed (see tasks/stow.yml).
   ansible.builtin.import_tasks: stow.yml
   vars:
     stow_package: gnupg
     stow_mode: restow
-
-- name: Restart gpg-agent to pick up new config
-  # Always kill: the stow task above can no longer report "changed", and
-  # gpgconf --kill is a no-op (exit 0) when the agent isn't running.
-  ansible.builtin.command:
-    cmd: gpgconf --kill gpg-agent
-  changed_when: false
+  notify: Restart gpg-agent

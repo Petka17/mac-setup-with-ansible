@@ -1,8 +1,9 @@
 -- Biome language server (`biome lsp-proxy`).
 --
--- Autoformatting already runs `biome format` as a CLI formatter on save (see
--- lua/lsp/ts_format.lua) — it does NOT attach an LSP. This file attaches biome's
--- LSP purely for its inline *lint* diagnostics.
+-- Format-on-save already runs biome as a CLI (`biome check --write
+-- --linter-enabled=false`: format + organize imports, no lint fixes; see
+-- lua/lsp/ts_format.lua) — not through this LSP. This file attaches biome's LSP
+-- purely for its inline *lint* diagnostics.
 -- biome is not registered in the format priority resolver, and the
 -- JS/TS save path skips that resolver anyway, so there is no double-format.
 --

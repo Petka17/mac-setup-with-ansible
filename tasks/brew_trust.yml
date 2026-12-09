@@ -6,6 +6,8 @@
   ansible.builtin.command: brew trust --json=v1
   register: brew_trust_list
   changed_when: false
+  # Read-only probe: run it in --check too, so the task below can decide.
+  check_mode: false
 
 - name: Trust {{ brew_trust_formula }}
   ansible.builtin.command: brew trust --formula {{ brew_trust_formula }}

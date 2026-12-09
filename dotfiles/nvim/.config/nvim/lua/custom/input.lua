@@ -3,7 +3,8 @@
 -- It stands in for the cmdwin: since the Lua cmdwin rewrite (neovim#40312) the
 -- 'cedit' key no longer opens it from input() prompts (neovim#40407). Like the
 -- cmdwin it lists the input() history above the current value, and <CR> on any
--- line confirms that line.
+-- line confirms that line. Delete this module (and its require in init.lua)
+-- once neovim#40407 is fixed, then check that `grn` opens the cmdwin via <C-o>.
 --   <CR>      confirm (insert or normal mode)
 --   <Esc>, q  cancel (normal mode)
 --   <C-c>     cancel (either mode)

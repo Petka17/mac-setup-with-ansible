@@ -15,29 +15,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      # The full `ansible` package (not just ansible-core) so that
-      # community.general modules resolve for ansible-lint and syntax-check —
-      # same floor as bootstrap.sh installs.
-      - name: Install linters
-        run: pip install "ansible>=11" ansible-lint yamllint
-
-      # The non-Ansible linters come from mise (the same toolchain used on the
-      # machines this repo provisions). Declared inline so CI stays self-contained
-      # and these dev tools don't leak into a local `cd`-into-repo mise session.
-      # selene lives under mise's aqua backend (no short name in the registry).
+      # The non-Ansible linters and uv come from mise (the same toolchain used
+      # on the machines this repo provisions). Declared inline so CI stays
+      # self-contained and these dev tools don't leak into a local
+      # `cd`-into-repo mise session. selene lives under mise's aqua backend (no
+      # short name in the registry).
       - uses: jdx/mise-action@v2
         with:
           mise_toml: |
             [tools]
+            uv = "latest"
             shellcheck = "latest"
             shfmt = "latest"
             stylua = "latest"
             taplo = "latest"
             "aqua:Kampfkarren/selene" = "latest"
+
+      # Ansible from the same uv.lock bootstrap.sh installs, plus the `lint`
+      # group (ansible-lint, yamllint). Into .ansible/ like bootstrap.sh: it's
+      # gitignored, so ansible-lint and the `git ls-files` checks below skip it.
+      # --python mirrors the python pin in dotfiles/mise/.config/mise/config.toml
+      # (uv downloads that interpreter if the runner lacks it).
+      - name: Install Ansible and linters
+        env:
+          UV_PROJECT_ENVIRONMENT: .ansible
+        run: |
+          uv sync --locked --group lint --python 3.13
+          echo "$PWD/.ansible/bin" >> "$GITHUB_PATH"
 
       - name: yamllint
         run: yamllint main.yml local.example.yml inventory.yml tasks/ vars/ .github/
@@ -53,7 +57,9 @@ jobs:
       # its own scripts/tomls) is never in scope. Flags mirror the local
       # efm-langserver / bash-language-server setup in dotfiles/nvim so CI and
       # editor agree; stylua/selene run from the nvim config dir to pick up their
-      # .stylua.toml / selene.toml (and selene's neovim.yml std).
+      # .stylua.toml / selene.toml (and selene's neovim.yml std). The TOML steps
+      # use -z/-0 so paths with spaces (Spaceman's "Application Support") stay in
+      # one piece instead of being split by xargs.
       - name: shellcheck
         run: git ls-files '*.sh' | xargs shellcheck
 
@@ -69,7 +75,7 @@ jobs:
         run: selene .
 
       - name: taplo (format check)
-        run: git ls-files '*.toml' | xargs taplo fmt --check --diff
+        run: git ls-files -z '*.toml' | xargs -0 taplo fmt --check --diff
 
       - name: taplo (lint)
-        run: git ls-files '*.toml' | xargs taplo lint
+        run: git ls-files -z '*.toml' | xargs -0 taplo lint

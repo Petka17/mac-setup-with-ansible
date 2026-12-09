@@ -12,14 +12,14 @@
   vars:
     stow_package: sesh
     stow_mode: fold
-    stow_creates: "{{ ansible_env.HOME }}/.config/sesh/sesh.toml"
+    stow_creates: "{{ ansible_facts.env.HOME }}/.config/sesh/sesh.toml"
 
 - name: Write sesh picker extra dirs from machine-local vars (local.yml)
   # Lives directly in ~/.config, not ~/.config/sesh/ — that directory is a
   # folded stow symlink into this repo, so a generated file there would land
   # inside dotfiles/sesh/.
   ansible.builtin.copy:
-    dest: "{{ ansible_env.HOME }}/.config/sesh-extra-dirs"
+    dest: "{{ ansible_facts.env.HOME }}/.config/sesh-extra-dirs"
     content: |
       {% for dir in sesh_extra_dirs | default([]) %}
       {{ dir }}
@@ -32,4 +32,4 @@
   vars:
     stow_package: tmux
     stow_mode: fold
-    stow_creates: "{{ ansible_env.HOME }}/.config/tmux/tmux.conf"
+    stow_creates: "{{ ansible_facts.env.HOME }}/.config/tmux/tmux.conf"

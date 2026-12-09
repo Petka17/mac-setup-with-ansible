@@ -1,0 +1,27 @@
+# Python tooling for this repo: the Ansible that runs the playbook, plus the
+# linters CI runs. Exact versions are pinned in uv.lock; bootstrap.sh installs
+# them with `uv sync --locked` into the gitignored .ansible/ venv.
+#
+# Upgrade Ansible (and everything else here) deliberately:
+#   uv lock --upgrade        # or: uv lock --upgrade-package ansible
+# then commit pyproject.toml + uv.lock together.
+
+[project]
+name = "mac-setup-with-ansible"
+version = "0"
+# Matches the python pin in dotfiles/mise/.config/mise/config.toml, which is
+# the interpreter bootstrap.sh builds the venv from.
+requires-python = ">=3.13"
+dependencies = [
+  # The full `ansible` package (not just ansible-core) bundles
+  # community.general, whose Homebrew modules the playbook relies on.
+  "ansible>=15",
+]
+
+[dependency-groups]
+# Not installed by bootstrap.sh; CI adds it with `uv sync --group lint`.
+lint = ["ansible-lint", "yamllint"]
+
+[tool.uv]
+# A playbook, not an installable package: uv only manages its environment.
+package = false

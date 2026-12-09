@@ -19,8 +19,11 @@
       prompt: "Sudo password"
       private: true
 
+  # The play-level environment also applies to fact gathering, before
+  # ansible_facts exists, so PATH comes from the controller's environment
+  # (the same process: this play only ever runs against localhost).
   environment:
-    PATH: "{{ homebrew_prefix }}/bin:{{ ansible_env.PATH }}"
+    PATH: "{{ homebrew_prefix }}/bin:{{ lookup('env', 'PATH') }}"
 
   pre_tasks:
     # Fails fast on a mistyped password instead of minutes later at the first
@@ -60,23 +63,22 @@
       # into the repo. Same guard as ~/.local/bin in tasks/scripts.yml.
       tags: [always]
       ansible.builtin.file:
-        path: "{{ ansible_env.HOME }}/.config"
+        path: "{{ ansible_facts.env.HOME }}/.config"
         state: directory
         mode: "0755"
 
   tasks:
-    - name: macOS preferences
-      ansible.builtin.import_tasks: tasks/macos-defaults.yml
-      tags: [defaults]
-
     - name: Homebrew
       ansible.builtin.import_tasks: tasks/homebrew.yml
       tags: [homebrew]
 
-    - name: mas
-      ansible.builtin.import_tasks: tasks/mas.yml
-      tags: [mas]
-      when: profile == 'personal'
+    - name: Mise
+      ansible.builtin.import_tasks: tasks/mise.yml
+      tags: [mise]
+
+    - name: WezTerm
+      ansible.builtin.import_tasks: tasks/wezterm.yml
+      tags: [wezterm]
 
     - name: Fonts
       ansible.builtin.import_tasks: tasks/fonts.yml
@@ -86,20 +88,7 @@
       ansible.builtin.import_tasks: tasks/terminal.yml
       tags: [term]
 
-    - name: mise
-      ansible.builtin.import_tasks: tasks/mise.yml
-      tags: [mise]
-
-    - name: MnemoSSH
-      # After mise: cargo comes from the mise-managed rust toolchain.
-      ansible.builtin.import_tasks: tasks/mnemossh.yml
-      tags: [mnemossh]
-
-    - name: BorgBackup
-      ansible.builtin.import_tasks: tasks/borg.yml
-      tags: [borg]
-
-    - name: zsh
+    - name: Zsh
       ansible.builtin.import_tasks: tasks/zsh.yml
       tags: [zsh]
 
@@ -107,15 +96,11 @@
       ansible.builtin.import_tasks: tasks/scripts.yml
       tags: [scripts]
 
-    - name: WezTerm
-      ansible.builtin.import_tasks: tasks/wezterm.yml
-      tags: [wezterm]
-
     - name: Starship
       ansible.builtin.import_tasks: tasks/starship.yml
       tags: [starship]
 
-    - name: tmux
+    - name: Tmux
       ansible.builtin.import_tasks: tasks/tmux.yml
       tags: [tmux]
 
@@ -160,18 +145,52 @@
       ansible.builtin.import_tasks: tasks/ollama.yml
       tags: [ollama]
 
+    - name: mkcert
+      # After browsers: mkcert -install can only reach Firefox's trust store
+      # once Firefox is installed, so install the browsers first instead of
+      # leaving that to a later run. (Firefox still has to be launched once
+      # to create a profile — the task runs every play, so that catches up.)
+      ansible.builtin.import_tasks: tasks/mkcert.yml
+      tags: [mkcert]
+
     - name: Docker
       ansible.builtin.import_tasks: tasks/docker.yml
       tags: [docker]
 
-    - name: Ledger
-      ansible.builtin.import_tasks: tasks/ledger.yml
-      tags: [ledger]
+    - name: Browsers
+      ansible.builtin.import_tasks: tasks/browsers.yml
+      tags: [browsers]
+
+    - name: macOS preferences
+      ansible.builtin.import_tasks: tasks/macos-defaults.yml
+      tags: [defaults]
+
+    - name: Mas
+      ansible.builtin.import_tasks: tasks/mas.yml
+      tags: [mas]
       when: profile == 'personal'
 
-    - name: yt-dlp
-      ansible.builtin.import_tasks: tasks/yt-dlp.yml
-      tags: [yt_dlp]
+    - name: MnemoSSH
+      # After mise: cargo comes from the mise-managed rust toolchain.
+      ansible.builtin.import_tasks: tasks/mnemossh.yml
+      tags: [mnemossh]
+      when: profile == 'personal'
+
+    - name: BorgBackup
+      ansible.builtin.import_tasks: tasks/borg.yml
+      tags: [borg]
+      when: profile == 'personal'
+
+    - name: WireGuard
+      # After mas: the GUI client is installed from the Mac App Store.
+      ansible.builtin.import_tasks: tasks/wireguard.yml
+      tags: [wireguard]
+      when: profile == 'personal'
+
+    - name: Ledger
+      # After mise: hledger-lsp is built with the mise-managed Go toolchain.
+      ansible.builtin.import_tasks: tasks/ledger.yml
+      tags: [ledger]
       when: profile == 'personal'
 
     - name: Grok Build
@@ -205,12 +224,6 @@
       tags: [telemost]
       when: profile == 'personal'
 
-    - name: WireGuard
-      # After mas: the GUI client is installed from the Mac App Store.
-      ansible.builtin.import_tasks: tasks/wireguard.yml
-      tags: [wireguard]
-      when: profile == 'personal'
-
     - name: React Native
       ansible.builtin.import_tasks: tasks/react-native.yml
       tags: [react_native]
@@ -221,23 +234,35 @@
       tags: [aws]
       when: profile == 'personal'
 
-    - name: Browsers
-      ansible.builtin.import_tasks: tasks/browsers.yml
-      tags: [browsers]
-
-    - name: mkcert
-      # After browsers: mkcert -install can only reach Firefox's trust store
-      # once Firefox is installed, so install the browsers first instead of
-      # leaving that to a later run. (Firefox still has to be launched once
-      # to create a profile — the task runs every play, so that catches up.)
-      ansible.builtin.import_tasks: tasks/mkcert.yml
-      tags: [mkcert]
-
     - name: Mac Apps
       ansible.builtin.import_tasks: tasks/mac_apps.yml
       tags: [mac_apps]
       when: profile == 'personal'
 
+    - name: yt-dlp
+      ansible.builtin.import_tasks: tasks/yt-dlp.yml
+      tags: [yt_dlp]
+      when: profile == 'personal'
+
     - name: Cleanup
       ansible.builtin.import_tasks: tasks/cleanup.yml
       tags: [cleanup]
+
+  handlers:
+    # Notified by tasks/macos-defaults.yml when a setting actually changed.
+    - name: Apply dark mode
+      ansible.builtin.command: >
+        osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
+      changed_when: true
+
+    - name: Restart Dock
+      ansible.builtin.command: killall Dock
+      changed_when: true
+      failed_when: false
+
+    # Notified by the gnupg stow in tasks/pass.yml. gpgconf --kill is a no-op
+    # (exit 0) when the agent isn't running; the next gpg call starts it with
+    # the new config.
+    - name: Restart gpg-agent
+      ansible.builtin.command: gpgconf --kill gpg-agent
+      changed_when: true

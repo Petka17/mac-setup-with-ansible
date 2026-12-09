@@ -11,7 +11,7 @@
   vars:
     stow_package: mise
     stow_mode: fold
-    stow_creates: "{{ ansible_env.HOME }}/.config/mise/config.toml"
+    stow_creates: "{{ ansible_facts.env.HOME }}/.config/mise/config.toml"
 
 - name: Install mise tools
   # mise reports to stderr; "all tools are installed" is its no-op message,

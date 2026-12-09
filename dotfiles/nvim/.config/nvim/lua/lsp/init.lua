@@ -85,10 +85,6 @@ end, { desc = "Format buffer via priority resolver" })
 local doc_highlight_group =
   vim.api.nvim_create_augroup("nightly-lsp-doc-highlight", { clear = true })
 
--- Track which client ids we've already announced, so the "ready" notification
--- below fires once per server instance (LspAttach fires per attached buffer).
-local announced_ready = {}
-
 -- LspAttach: keymaps + completion + format-on-save wiring.
 -- grn/gra/grr/gri/grt/K/<C-s> are Neovim 0.11+ LSP defaults, so we don't
 -- re-map them; only `grd` (definition) needs a dedicated binding.
@@ -100,17 +96,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local client = vim.lsp.get_client_by_id(event.data.client_id)
     if not client then
       return
-    end
-
-    -- Announce readiness once per client. LspAttach only fires after the server
-    -- finishes `initialize`, so this marks the point the server is actually
-    -- usable. This matters most for sqls: its `initialize` blocks on connecting
-    -- to the database and introspecting the whole schema (see lua/packages/
-    -- dbout.lua), which can take several seconds for a remote DB — completion and
-    -- formatting do nothing until this fires.
-    if not announced_ready[client.id] then
-      announced_ready[client.id] = true
-      vim.notify(("LSP ready: %s"):format(client.name), vim.log.levels.INFO)
     end
 
     local map = function(mode, lhs, rhs, desc)
@@ -294,8 +279,9 @@ enable("oxlint", "eslint")
 enable("biome")
 
 -- Markup (markdown/json/html/css/yaml/xml/toml). marksman/jsonls/html/cssls/
--- yamlls provide LSP features; efm (prettier, registered above) formats them and
--- lints markdown via markdownlint. lemminx is the only XML formatter, so it's
+-- yamlls provide LSP features; efm (registered above) formats them — prettier
+-- for json/yaml/css/html, dprint for markdown — and lints markdown via
+-- markdownlint. lemminx is the only XML formatter, so it's
 -- registered. taplo owns TOML end to end — its LSP supplies both diagnostics
 -- (syntax + schema validation) and formatting, so it's registered too (prettier
 -- has no TOML support, so there's nothing to defer to efm for).
@@ -316,7 +302,9 @@ enable("basedpyright", "ruff")
 format.register("tinymist", 100)
 enable("tinymist")
 
--- Hledger. hledger-lsp is opt-in and not in Mason; native vim.lsp
--- silently skips a server whose cmd isn't executable, so this is a no-op when
--- the binary isn't on PATH (no client, no error). See lsp/hledger.lua.
-enable("hledger")
+-- Hledger. hledger-lsp is not in Mason; tasks/ledger.yml builds it on the
+-- personal profile only. Enabled only when the binary is on PATH, so machines
+-- without it never register the server. See lsp/hledger.lua.
+if vim.fn.executable("hledger-lsp") == 1 then
+  enable("hledger")
+end

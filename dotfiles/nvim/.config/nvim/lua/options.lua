@@ -62,9 +62,17 @@ vim.opt.listchars = {
   trail = "·",
   nbsp = "␣",
 }
--- Buffer status line
-vim.opt.statusline =
-  '%f %m %= %l/%L %{getfsize(expand("%")) < 0 ? "N/A" : printf("%.1fK", getfsize(expand("%")) / 1024.0)}'
+-- Buffer status line: file, modified flag | diagnostics, attached LSP clients,
+-- line/total, file size. The segments live in lua/statusline.lua (required
+-- here so its redraw autocmd is registered). Neovim's default statusline was
+-- tried and dropped: its progress segment doesn't cover LSP servers.
+require("statusline")
+vim.opt.statusline = table.concat({
+  "%f %m %=",
+  "%{%v:lua.require'statusline'.diagnostics()%}",
+  "%{v:lua.require'statusline'.lsp()}",
+  '%l/%L %{getfsize(expand("%")) < 0 ? "N/A" : printf("%.1fK", getfsize(expand("%")) / 1024.0)}',
+})
 
 -- Window and Scrolling
 -- Keep 5 lines visible above and below the cursor when scrolling
@@ -111,27 +119,21 @@ vim.opt.isfname:append("@-@")
 
 -- Folding
 vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+-- Lua functions can be assigned to expr options directly (Nvim 0.13); it is
+-- called with no arguments and reads v:lnum, which is what foldexpr() expects.
+vim.opt.foldexpr = vim.treesitter.foldexpr
 vim.opt.foldlevel = 99
 vim.opt.foldtext = ""
+-- One-wide fold column: arrows on a fold's first line. `foldinner` (Nvim 0.12)
+-- replaces the nesting-level digit a narrow column would otherwise print on
+-- lines inside nested folds, so the built-in column needs no custom renderer.
+vim.opt.foldcolumn = "1"
 vim.opt.fillchars = {
   fold = " ", -- filler inside folds (space = no dashes)
+  foldopen = "▾",
+  foldclose = "▸",
+  foldinner = " ",
 }
-
--- Render the fold column ourselves via 'statuscolumn'. The built-in fold
--- column draws an arrow on a fold's first line but falls back to printing the
--- nesting-level *digit* on lines inside nested folds (because a 1-wide column
--- can't fit a marker for each level). We want the arrows but not the digits,
--- so we draw the column by hand and let 'foldcolumn' itself stay off.
-vim.opt.foldcolumn = "0"
-
--- Renderers live in lua/statuscolumn.lua and are called via `v:lua.require`
--- (rather than globals) so they don't trip selene's global_usage lint.
-vim.opt.statuscolumn = table.concat({
-  "%#FoldColumn#%{v:lua.require'statuscolumn'.fold_column()}%*", -- fold arrows (no nesting digits)
-  "%s", -- sign column
-  "%{v:lua.require'statuscolumn'.number_column()} ", -- line numbers + gap before text
-})
 
 -- Command line
 -- Open the command-line window (cmdwin) with Ctrl+o instead of the default

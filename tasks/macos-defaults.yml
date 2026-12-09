@@ -1,10 +1,14 @@
 ---
+# Changes take effect through the handlers in main.yml (Apply dark mode,
+# Restart Dock), which run once at the end of the play and only when one of
+# these settings actually changed.
 - name: Disable automatic light/dark switching
   community.general.osx_defaults:
     domain: NSGlobalDomain
     key: AppleInterfaceStyleSwitchesAutomatically
     type: bool
     value: false
+  notify: Apply dark mode
 
 - name: Set the interface style to Dark
   community.general.osx_defaults:
@@ -12,11 +16,7 @@
     key: AppleInterfaceStyle
     type: string
     value: Dark
-
-- name: Apply Dark mode immediately
-  ansible.builtin.command: >
-    osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
-  changed_when: false
+  notify: Apply dark mode
 
 - name: Stop rearranging Spaces based on most recent use
   community.general.osx_defaults:
@@ -24,6 +24,7 @@
     key: mru-spaces
     type: bool
     value: false
+  notify: Restart Dock
 
 - name: Position the Dock on the right edge
   community.general.osx_defaults:
@@ -31,6 +32,7 @@
     key: orientation
     type: string
     value: right
+  notify: Restart Dock
 
 - name: Automatically hide and show the Dock
   community.general.osx_defaults:
@@ -38,6 +40,7 @@
     key: autohide
     type: bool
     value: true
+  notify: Restart Dock
 
 - name: Disable Dock icon magnification
   community.general.osx_defaults:
@@ -45,6 +48,7 @@
     key: magnification
     type: bool
     value: false
+  notify: Restart Dock
 
 - name: Set Dock icon size a little above the minimum
   # tilesize slider runs 16 (smallest) to 128 (largest); 36 sits just above the floor.
@@ -53,8 +57,4 @@
     key: tilesize
     type: int
     value: 36
-
-- name: Restart the Dock so changes take effect
-  ansible.builtin.command: killall Dock
-  changed_when: false
-  failed_when: false
+  notify: Restart Dock

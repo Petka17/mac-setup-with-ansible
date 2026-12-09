@@ -1,4 +1,4 @@
-fpath=(${HOME}/.zsh/completions /opt/homebrew/share/zsh/site-functions /opt/homebrew/share/zsh-completions $fpath)
+fpath=(/opt/homebrew/share/zsh/site-functions /opt/homebrew/share/zsh-completions $fpath)
 autoload -Uz compinit && compinit -u
 autoload bashcompinit && bashcompinit
 complete -C '/opt/homebrew/bin/aws_completer' aws
@@ -11,8 +11,15 @@ eval "$(starship init zsh)"
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
 SAVEHIST=50000
+setopt EXTENDED_HISTORY       # save timestamp and duration of each command
+setopt SHARE_HISTORY          # append each command as it runs + read other shells'
+setopt HIST_IGNORE_ALL_DUPS   # drop older duplicates of a repeated command
+setopt HIST_IGNORE_SPACE      # a leading space keeps a command out of history
+setopt HIST_REDUCE_BLANKS     # normalise whitespace before saving
 
-export NODE_EXTRA_CA_CERTS="$(mkcert -CAROOT)/rootCA.pem"
+# mkcert's root CA. Hardcoded (= `mkcert -CAROOT`) to skip a subprocess per
+# shell; tasks/mkcert.yml pins CAROOT to this same directory.
+export NODE_EXTRA_CA_CERTS="$HOME/Library/Application Support/mkcert/rootCA.pem"
 
 # VeraCrypt
 alias vcm="veracrypt --mount --pim 0 --keyfiles \"\" --protect-hidden no"

@@ -29,7 +29,7 @@ enum layers {
 // the tap-hold machinery; the hold is handled in process_record_user.
 #define SCRNSHT LT(0, KC_4)
 
-// Tap: F20, which skhd binds to ~/.local/bin/monitor-switch (switch the BenQ
+// Tap: F20, which skhd binds to ~/.local/bin/monitor-switch.sh (switch the BenQ
 // and its KVM to the other Mac). No Mac keyboard has an F20, so it can't
 // collide with an app shortcut.
 #define MON_SW KC_F20

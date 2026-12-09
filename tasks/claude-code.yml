@@ -10,6 +10,13 @@
     state: latest
     greedy: true
 
+- name: Install CLI tools used by Claude Code skills
+  # poppler: the PDF and PPTX skills shell out to pdftotext/pdftoppm.
+  community.general.homebrew:
+    name:
+      - poppler
+    state: latest
+
 - name: Stow claude-code dotfiles
   ansible.builtin.import_tasks: stow.yml
   vars:

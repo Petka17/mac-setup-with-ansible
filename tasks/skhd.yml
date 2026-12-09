@@ -19,10 +19,21 @@
     stow_package: skhd
     stow_mode: restow
 
+- name: Check whether the skhd service is loaded
+  # launchctl exits 0 for a loaded label and non-zero (113) otherwise.
+  ansible.builtin.command:
+    cmd: launchctl list com.koekeishiya.skhd
+  register: skhd_service
+  changed_when: false
+  # Read-only probe: run it in --check too, so the task below can decide.
+  check_mode: false
+  failed_when: false
+
 - name: Start skhd service
-  # skhd exits non-zero when the service is already bootstrapped, which is the
-  # normal case on every run after the first — don't fail the play for it.
+  # Only when not loaded yet: skhd --start-service exits non-zero for an
+  # already-bootstrapped service. skhd hot-reloads skhdrc on its own, so a
+  # config change needs no restart.
   ansible.builtin.command:
     cmd: skhd --start-service
-  changed_when: false
-  failed_when: false
+  changed_when: true
+  when: skhd_service.rc != 0

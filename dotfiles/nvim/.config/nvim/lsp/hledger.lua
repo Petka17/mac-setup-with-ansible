@@ -1,10 +1,8 @@
 -- hledger-lsp: account-name completion for hledger journals.
 --
--- Opt-in / best-effort: hledger-lsp (https://github.com/juev/hledger-lsp, a Go
--- server) is not in Mason. This config is only *enabled* from lua/lsp/init.lua
--- when the binary is on PATH, and native vim.lsp already refuses to start a
--- server whose `cmd` isn't executable (see can_start -> validate_cmd), so a
--- missing binary is a silent no-op — no client, no error.
+-- Opt-in: hledger-lsp (https://github.com/juev/hledger-lsp, a Go server) is not
+-- in Mason. lua/lsp/init.lua enables this config only when the binary is on
+-- PATH.
 ---@type vim.lsp.Config
 return {
   -- Communicates over stdio by default; it takes no flags and (being a Go

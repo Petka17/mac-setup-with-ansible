@@ -3,37 +3,14 @@
   # tree-sitter-cli — nvim-treesitter's main branch compiles parsers via the
   #   CLI. The `tree-sitter` formula is only the library (libtree-sitter); the
   #   binary lives in `tree-sitter-cli`.
-  # luarocks — Mason installs luacheck (a Lua rock) via `luarocks install`.
-  #   Without luarocks (and the Lua interpreter it depends on) it fails ENOENT.
   # wget — used by some Mason installers.
+  # No luarocks: none of the Mason tools in lua/lsp/init.lua is a Lua rock
+  # (Lua linting is selene, a standalone binary).
   community.general.homebrew:
     name:
       - tree-sitter-cli
-      - luarocks
       - wget
     state: latest
-
-- name: Install hledger-lsp
-  # LSP for hledger journals (account-name completion), consumed by
-  # lsp/hledger.lua. Not in Homebrew or Mason; it's a Go program, so build it
-  # with the Go toolchain mise already installs (tasks/mise.yml runs earlier).
-  # GOBIN puts the binary in ~/.local/bin, which .zprofile already has on PATH —
-  # so no shell changes, and native vim.lsp finds `hledger-lsp` on next launch.
-  # `mise exec` runs `go` from the mise-managed version rather than assuming an
-  # interactive shell has activated mise. No `creates` guard: @latest is
-  # re-resolved on every run so the binary tracks new releases; `go install`
-  # itself is cheap when nothing changed (module cache hit, no rebuild).
-  # -v makes an actual build print to stderr (download + package lines) while
-  # a no-op run prints nothing — that's the changed_when signal.
-  # personal only: only useful alongside hledger/ledger journals, which are
-  # installed on the personal profile (tasks/ledger.yml).
-  ansible.builtin.command:
-    cmd: mise exec -- go install -v github.com/juev/hledger-lsp/cmd/hledger-lsp@latest
-  register: hledger_lsp_install
-  changed_when: hledger_lsp_install.stderr != ""
-  when: profile == 'personal'
-  environment:
-    GOBIN: "{{ ansible_env.HOME }}/.local/bin"
 
 - name: Stow nvim dotfiles
   # fold: nvim keeps runtime state in ~/.local/share/nvim and
@@ -42,4 +19,4 @@
   vars:
     stow_package: nvim
     stow_mode: fold
-    stow_creates: "{{ ansible_env.HOME }}/.config/nvim/init.lua"
+    stow_creates: "{{ ansible_facts.env.HOME }}/.config/nvim/init.lua"

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Bootstrap: get mise, use it to get Python 3.11, build an isolated Ansible
-# venv, then run the playbook against this machine.
+# Bootstrap: get mise, use it to get the Python and uv pinned in this repo's
+# mise config, build an isolated Ansible venv with uv, then run the playbook
+# against this machine.
 #
 # Prerequisites (manual, one-time):
 #   xcode-select --install   (provides git, python3, curl)
@@ -21,7 +22,7 @@ BREW_PREFIX=/opt/homebrew
 BREW="$BREW_PREFIX/bin/brew"
 MISE="$BREW_PREFIX/bin/mise"
 
-# 1. Verify Command Line Tools (they provide /usr/bin/python3, git, curl).
+# 1. Verify Command Line Tools (they provide git and curl).
 if ! /usr/bin/xcode-select -p > /dev/null 2>&1; then
   echo "error: Xcode Command Line Tools not found." >&2
   echo "       Run this first, then re-run bootstrap:" >&2
@@ -45,34 +46,27 @@ if [ ! -x "$MISE" ]; then
   "$BREW" install mise
 fi
 
-# 4. Install Python 3.11 via mise (idempotent).
-echo "==> Ensuring Python 3.11 is available via mise"
-"$MISE" install python@3.11
+# 4. Install Python and uv at the versions pinned in the repo's mise config —
+#    the same file the playbook stows to ~/.config/mise/config.toml, so the
+#    Ansible venv always runs on the machine's own Python. Pointing mise at the
+#    repo copy makes this work on a fresh machine, before that symlink exists.
+export MISE_GLOBAL_CONFIG_FILE="$REPO_DIR/dotfiles/mise/.config/mise/config.toml"
+echo "==> Ensuring Python and uv from the mise config"
+"$MISE" install python uv
+PYTHON="$("$MISE" which python)"
+UV="$("$MISE" which uv)"
 
-# 5. Create the Ansible venv using mise's Python 3.11.
-#    If an old venv exists that was built on Python 3.9, remove it first —
-#    ansible-core 2.18+ requires Python 3.10+.
-if [ -x "$VENV/bin/python3" ]; then
-  PY_MINOR=$("$VENV/bin/python3" -c "import sys; print(sys.version_info.minor)")
-  if [ "$PY_MINOR" -lt 10 ]; then
-    echo "==> Removing Python 3.9 venv, rebuilding with Python 3.11"
-    rm -rf "$VENV"
-  fi
-fi
+# 5. Create the Ansible venv and install the exact versions pinned in
+#    uv.lock (see pyproject.toml). --locked fails instead of silently
+#    re-resolving if pyproject.toml and uv.lock disagree. uv rebuilds the venv
+#    on its own when it was made with a different Python (e.g. after bumping
+#    python in the mise config); otherwise this is a fast no-op check.
+#    Ansible is upgraded deliberately with `uv lock --upgrade`, not here.
+echo "==> Syncing the Ansible venv at $VENV from uv.lock"
+UV_PROJECT_ENVIRONMENT="$VENV" "$UV" sync --locked --quiet \
+  --project "$REPO_DIR" --python "$PYTHON"
 
-if [ ! -x "$VENV/bin/python3" ]; then
-  echo "==> Creating Ansible venv at $VENV"
-  "$MISE" exec python@3.11 -- python3 -m venv "$VENV"
-fi
-
-# 6. Install / upgrade Ansible inside the venv.
-#    ansible>=11 bundles ansible-core 2.18+ and community.general 10+, both
-#    required for the Homebrew module to work with current Homebrew.
-echo "==> Installing Ansible into the venv"
-"$VENV/bin/pip" install --quiet --upgrade pip
-"$VENV/bin/pip" install --upgrade "ansible>=11"
-
-# 7. Machine-local vars (gitignored): profile plus per-machine settings such
+# 6. Machine-local vars (gitignored): profile plus per-machine settings such
 #    as the git identity. Set up once per machine:
 #      cp local.example.yml local.yml   # then edit
 #    Absent file means the personal profile; the playbook asserts the vars
@@ -82,10 +76,17 @@ if [ -f "$REPO_DIR/local.yml" ]; then
   set -- -e "@$REPO_DIR/local.yml" "$@"
 fi
 
-# 8. Run the playbook against localhost.
+# 7. Run the playbook against localhost.
 #    vars_prompt in main.yml collects the sudo password once; it is forwarded
 #    both to become tasks and to homebrew_cask's sudo_password parameter
 #    (cask post-install symlinks that call sudo internally).
+#    MISE_GLOBAL_CONFIG_FILE is unset first: it was only needed to bootstrap,
+#    and the playbook's own mise tasks should read the stowed config.
 echo "==> Running playbook"
 cd "$REPO_DIR"
+unset MISE_GLOBAL_CONFIG_FILE
+# ansible-core imports cryptography's DSA module, which warns on import since
+# cryptography 51. Nothing here uses DSA; drop this once a `uv lock --upgrade`
+# brings an ansible-core that no longer triggers it.
+export PYTHONWARNINGS="ignore:DSA is deprecated"
 exec "$VENV/bin/ansible-playbook" main.yml "$@"
