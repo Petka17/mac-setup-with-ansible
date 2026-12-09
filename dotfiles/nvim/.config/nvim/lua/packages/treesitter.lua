@@ -19,12 +19,11 @@ require("nvim-treesitter").setup({
 -- install() is async and idempotent (no-op when the parser is already installed),
 -- so a fresh machine self-bootstraps on first launch without blocking startup
 -- thereafter.
+--
+-- Parsers Neovim bundles (c, lua, vim, vimdoc, query, markdown,
+-- markdown_inline, diff) are deliberately absent: an nvim-treesitter copy in
+-- install_dir would shadow the bundled parser and its queries.
 require("nvim-treesitter").install({
-  -- Editor / Vim
-  "lua",
-  "vim",
-  "vimdoc",
-  "query",
   -- Web stack
   "typescript",
   "tsx",
@@ -41,14 +40,11 @@ require("nvim-treesitter").install({
   -- Markup
   "html",
   "css",
-  "markdown",
-  "markdown_inline",
   "typst",
   -- Misc
   "sql",
   "dockerfile",
   "regex",
-  "diff",
   "gitcommit",
   "git_rebase",
   "ledger",
@@ -87,13 +83,7 @@ vim.api.nvim_create_autocmd("FileType", {
 
     local filetype = vim.bo[args.buf].filetype
 
-    if
-      filetype == ""
-      or filetype == "netrw"
-      or filetype == "text"
-      or filetype:match("^Telescope")
-      or filetype:match("^Neogit")
-    then
+    if filetype == "" or filetype == "netrw" or filetype == "text" or filetype:match("^Neogit") then
       return
     end
 
@@ -105,9 +95,9 @@ vim.api.nvim_create_autocmd("FileType", {
     local ok, parser = pcall(vim.treesitter.get_parser, args.buf, lang, { error = false })
     if ok and parser then
       pcall(vim.treesitter.start, args.buf, lang)
-      -- Treesitter-based indent (experimental upstream). Quotes are load-bearing —
-      -- the value is a Vim expression that Neovim evaluates for 'indentexpr'.
-      vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      -- Treesitter-based indent (experimental upstream). Assigned as a Lua
+      -- function (Nvim 0.13 expr options); it reads v:lnum itself.
+      vim.bo[args.buf].indentexpr = require("nvim-treesitter").indentexpr
     end
   end,
 })

@@ -13,21 +13,36 @@
 #           folded directory. (mise, wezterm, tmux, sesh, nvim)
 #
 #   restow  --no-folding --restow: one symlink per file, re-linked every run so
-#           new files are always picked up. A `creates` guard can't work here (it
-#           would freeze the package after the first file is linked), so
-#           changed_when is false. (zsh, scripts, starship, git, gnupg, skhd,
-#           claude-code, opencode, grok, spaceman)
+#           new files are always picked up and links to files removed from the
+#           package are cleaned up. A `creates` guard can't work here (it would
+#           freeze the package after the first file is linked). (zsh, scripts,
+#           starship, git, gnupg, skhd, claude-code, opencode, grok, spaceman)
 #
 #   seed    --no-folding, no --restow: link once, then never touch — the tool
 #           rewrites the file in place and re-stowing would conflict. Guarded by
 #           `creates`. (docker)
+#
+# Change detection: -v makes stow log every action to stderr (LINK:, UNLINK:,
+# MKDIR:, RMDIR:). A no-op restow still unlinks and relinks every file, but
+# each relink is tagged "(reverts previous action)" — so the run changed
+# something exactly when the action lines are not all such UNLINK/LINK pairs.
+# A caller can react to a real change by putting `notify:` on its import (e.g.
+# tasks/pass.yml restarts gpg-agent only when its config changed).
+#
+# Check mode: the task still runs (check_mode: false) but with stow -n, which
+# only simulates and prints the same action lines, so --check reports which
+# packages a real run would change instead of skipping them.
 
 - name: "Stow dotfiles package {{ stow_package }}"
   ansible.builtin.command:
     cmd: >-
-      stow -d {{ playbook_dir }}/dotfiles -t {{ ansible_env.HOME }}
+      stow -v {{ '-n' if ansible_check_mode else '' }} -d {{ playbook_dir }}/dotfiles -t {{ ansible_facts.env.HOME }}
       {{ '--no-folding --restow' if stow_mode == 'restow'
          else '--no-folding' if stow_mode == 'seed' else '' }}
       {{ stow_package }}
     creates: "{{ stow_creates if stow_mode != 'restow' else omit }}"
-  changed_when: stow_mode != 'restow'
+  register: stow_result
+  check_mode: false
+  changed_when: >-
+    (stow_result.stderr_lines | select('match', '^(LINK|UNLINK|MKDIR|RMDIR):') | list | length)
+    != 2 * (stow_result.stderr_lines | select('search', 'reverts previous action') | list | length)

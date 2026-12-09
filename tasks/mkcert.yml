@@ -22,15 +22,15 @@
   ansible.builtin.command: mkcert -install
   become: true
   environment:
-    CAROOT: "{{ ansible_env.HOME }}/Library/Application Support/mkcert"
-    HOME: "{{ ansible_env.HOME }}"
+    CAROOT: "{{ ansible_facts.env.HOME }}/Library/Application Support/mkcert"
+    HOME: "{{ ansible_facts.env.HOME }}"
   register: mkcert_install
   changed_when: "'already installed' not in mkcert_install.stderr"
 
 - name: Ensure the CA files are owned by the user, not root
   ansible.builtin.file:
-    path: "{{ ansible_env.HOME }}/Library/Application Support/mkcert"
+    path: "{{ ansible_facts.env.HOME }}/Library/Application Support/mkcert"
     state: directory
     recurse: true
-    owner: "{{ ansible_user_id }}"
+    owner: "{{ ansible_facts.user_id }}"
   become: true

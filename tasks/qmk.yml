@@ -13,14 +13,14 @@
       curl -fsSL https://install.qmk.fm |
       mise exec -- sh -s -- --confirm --skip-uv
     executable: /bin/bash
-    creates: "{{ ansible_env.HOME }}/.local/bin/qmk"
+    creates: "{{ ansible_facts.env.HOME }}/.local/bin/qmk"
 
 - name: Clone qmk_firmware
   # `qmk setup` clones qmk/qmk_firmware (with submodules) into ~/qmk_firmware
   # and runs `qmk doctor`. --yes answers its prompts.
   ansible.builtin.command:
-    cmd: "{{ ansible_env.HOME }}/.local/bin/qmk setup --yes"
-    creates: "{{ ansible_env.HOME }}/qmk_firmware"
+    cmd: "{{ ansible_facts.env.HOME }}/.local/bin/qmk setup --yes"
+    creates: "{{ ansible_facts.env.HOME }}/qmk_firmware"
 
 - name: Point QMK at this repo's userspace and default build target
   # External userspace: keymaps live in qmk/ of this repo instead of inside
@@ -28,7 +28,7 @@
   # builds the Corne. `qmk config` rewrites the same values on every run.
   ansible.builtin.command:
     cmd: >-
-      {{ ansible_env.HOME }}/.local/bin/qmk config
+      {{ ansible_facts.env.HOME }}/.local/bin/qmk config
       user.overlay_dir={{ playbook_dir }}/qmk
       user.keyboard=crkbd/rev1
       user.keymap=petka

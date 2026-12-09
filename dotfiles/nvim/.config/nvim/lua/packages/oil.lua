@@ -21,9 +21,10 @@ require("oil").setup({
     max_height = 30,
     border = "rounded",
   },
-  -- Intentional divergence from the global `signcolumn = "yes"`: oil uses the
-  -- sign column to display entry status icons (modified, new, deleted), so it
-  -- needs the wider two-column variant while the buffer is open.
+  -- oil uses the sign column for entry status icons (modified, new, deleted)
+  -- and needs the two-column variant. That matches the global `signcolumn =
+  -- "yes:2"` (lua/options.lua) today; kept explicit so oil stays correct if the
+  -- global changes.
   win_options = {
     signcolumn = "yes:2",
   },

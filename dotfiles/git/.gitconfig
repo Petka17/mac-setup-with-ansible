@@ -28,10 +28,17 @@
   autoStash = true
 
 [merge]
-  conflictstyle = diff3
+  conflictstyle = zdiff3
 
 [diff]
   colorMoved = zebra
+  algorithm = histogram
+
+[rerere]
+  enabled = true
+
+[fetch]
+  prune = true
 
 [color]
   ui = auto

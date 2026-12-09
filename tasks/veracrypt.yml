@@ -13,6 +13,6 @@
 
 - name: Ensure ~/.m exists
   ansible.builtin.file:
-    path: "{{ ansible_env.HOME }}/.m"
+    path: "{{ ansible_facts.env.HOME }}/.m"
     state: directory
     mode: "0755"

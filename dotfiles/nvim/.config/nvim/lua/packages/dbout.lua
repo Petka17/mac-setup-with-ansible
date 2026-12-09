@@ -137,8 +137,8 @@ local function attach_sqls(conn, bufnr)
   -- Start (or reuse, by name) the pinned instance and attach it to this buffer.
   -- sqls' `initialize` connects to the DB and introspects the schema before it
   -- replies, so for a remote DB the client only becomes usable a few seconds
-  -- later — the "LSP ready: <name>" notification (lua/lsp/init.lua, on LspAttach)
-  -- marks that point.
+  -- later — it appears in the statusline's LSP segment (lua/statusline.lua)
+  -- at that point.
   vim.lsp.start({
     name = name,
     cmd = { "sqls" },

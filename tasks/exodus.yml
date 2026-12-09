@@ -17,6 +17,8 @@
     cmd: defaults read /Applications/Exodus.app/Contents/Info.plist CFBundleShortVersionString
   register: exodus_installed
   changed_when: false
+  # Read-only probe: run it in --check too, so the task below can decide.
+  check_mode: false
   failed_when: false
 
 - name: Install Exodus {{ exodus_version }}

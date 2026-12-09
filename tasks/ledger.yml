@@ -5,3 +5,23 @@
       - ledger
       - hledger
     state: latest
+
+- name: Install hledger-lsp
+  # LSP for hledger journals (account-name completion), consumed by Neovim's
+  # lsp/hledger.lua, which enables it only when this binary is on PATH. Not in
+  # Homebrew or Mason; it's a Go program, so build it with the Go toolchain
+  # mise installs (tasks/mise.yml runs earlier in main.yml).
+  # GOBIN puts the binary in ~/.local/bin, which .zprofile already has on PATH —
+  # so no shell changes, and native vim.lsp finds `hledger-lsp` on next launch.
+  # `mise exec` runs `go` from the mise-managed version rather than assuming an
+  # interactive shell has activated mise. No `creates` guard: @latest is
+  # re-resolved on every run so the binary tracks new releases; `go install`
+  # itself is cheap when nothing changed (module cache hit, no rebuild).
+  # -v makes an actual build print to stderr (download + package lines) while
+  # a no-op run prints nothing — that's the changed_when signal.
+  ansible.builtin.command:
+    cmd: mise exec -- go install -v github.com/juev/hledger-lsp/cmd/hledger-lsp@latest
+  register: hledger_lsp_install
+  changed_when: hledger_lsp_install.stderr != ""
+  environment:
+    GOBIN: "{{ ansible_facts.env.HOME }}/.local/bin"

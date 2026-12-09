@@ -14,4 +14,4 @@
   vars:
     stow_package: wezterm
     stow_mode: fold
-    stow_creates: "{{ ansible_env.HOME }}/.config/wezterm/wezterm.lua"
+    stow_creates: "{{ ansible_facts.env.HOME }}/.config/wezterm/wezterm.lua"

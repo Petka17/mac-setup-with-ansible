@@ -9,7 +9,7 @@
 
 - name: Write git identity from machine-local vars (local.yml)
   ansible.builtin.copy:
-    dest: "{{ ansible_env.HOME }}/.gitconfig.local"
+    dest: "{{ ansible_facts.env.HOME }}/.gitconfig.local"
     content: |
       [user]
         name = {{ git_user_name }}
