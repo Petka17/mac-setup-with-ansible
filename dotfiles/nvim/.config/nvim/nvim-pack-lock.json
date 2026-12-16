@@ -1,11 +1,11 @@
 {
   "plugins": {
     "LuaSnip": {
-      "rev": "0abc8f390b278c3b4aabc4c004ac8a088b65cf24",
+      "rev": "8f449f085441b134cc7c14f7b4cb55b881f6871a",
       "src": "https://github.com/L3MON4D3/LuaSnip"
     },
     "SchemaStore.nvim": {
-      "rev": "6ad680dc81c58ae141c4e7533164ca54d65db2a0",
+      "rev": "064cb654c6b7557de0a93f0c9a19a73ec6c0c97d",
       "src": "https://github.com/b0o/SchemaStore.nvim"
     },
     "blink.cmp": {
@@ -14,7 +14,7 @@
       "version": "1.0.0 - 2.0.0"
     },
     "dbout.nvim": {
-      "rev": "73310a6b7b0a57bfe908ea724711cb13b08fb85a",
+      "rev": "60ad132816d352e9c01d9afc761be142364ecd37",
       "src": "https://github.com/zongben/dbout.nvim"
     },
     "diffview.nvim": {
@@ -22,15 +22,15 @@
       "src": "https://github.com/sindrets/diffview.nvim"
     },
     "fzf-lua": {
-      "rev": "a3b5e6bebcc604d0286fffa1c4eb05b066a2a198",
+      "rev": "eabc3960f3b6748f4d799ab7d5774538b5150f4c",
       "src": "https://github.com/ibhagwan/fzf-lua"
     },
     "gitsigns.nvim": {
-      "rev": "166c03131e6a3528f692dd89f37668d991f17baa",
+      "rev": "af9d944f1975414b5642cc189fb80af65f04d547",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
     "kulala.nvim": {
-      "rev": "de0e6370e4ffa1a8da95cb4ff9b8a3057e0ac6e5",
+      "rev": "fcab11325a95a9a5cb1921454dcb225a6170326e",
       "src": "https://github.com/mistweaverco/kulala.nvim"
     },
     "mason-tool-installer.nvim": {
@@ -42,7 +42,7 @@
       "src": "https://github.com/mason-org/mason.nvim"
     },
     "neogit": {
-      "rev": "0468adaa4af22ede35c0df6bdd81e93a9c217733",
+      "rev": "d2e984a303db33cf8575201b6a96e29bf757bbcf",
       "src": "https://github.com/NeogitOrg/neogit"
     },
     "nvim": {
@@ -50,16 +50,16 @@
       "src": "https://github.com/catppuccin/nvim"
     },
     "nvim-treesitter": {
-      "rev": "2d797b8323dc163566f3d7db9e3511af3d5cb637",
+      "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
     "nvim-web-devicons": {
-      "rev": "0dc0cfb0c6858041174a53c7aa4adaf65e994b3c",
+      "rev": "a4ae0b8c865d28e45eb364168ec0548cc54ab82b",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
     "oil.nvim": {
-      "rev": "d3733d933833a0e59b813ecec99341527adf0c28",
+      "rev": "4111fbea7a68b1f64527f3e531f78be895b286ee",
       "src": "https://github.com/stevearc/oil.nvim"
     },
     "typst-preview.nvim": {
