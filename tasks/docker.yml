@@ -7,7 +7,7 @@
   # it come up at login).
   # docker-credential-helper provides docker-credential-osxkeychain so that
   # `docker login` stores registry tokens in the macOS keychain instead of
-  # base64-plaintext in config.json (activated by credsStore below).
+  # base64-plaintext in config.json (activated by credsStore in the seed below).
   community.general.homebrew:
     name:
       - colima
@@ -17,14 +17,27 @@
       - docker-credential-helper
     state: latest
 
-- name: Stow docker dotfiles
-  # seed: seeds ~/.docker/config.json with cliPluginsExtraDirs so the
-  # brew-installed compose/buildx plugins are found. Docker itself rewrites
-  # config.json (`docker login`, context switches by `colima start`) and
-  # replaces the symlink with a regular file — that's expected, and restowing
-  # would then conflict, so this links once and is never touched again.
-  ansible.builtin.import_tasks: stow.yml
-  vars:
-    stow_package: docker
-    stow_mode: seed
-    stow_creates: "{{ ansible_facts.env.HOME }}/.docker/config.json"
+- name: Create ~/.docker
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.docker"
+    state: directory
+    mode: "0700"
+
+- name: Seed ~/.docker/config.json on a fresh machine
+  # force: false writes the file only when it doesn't exist yet. Docker
+  # rewrites it later (`docker login`, `colima start` setting the context),
+  # and the playbook never touches it again.
+  # cliPluginsExtraDirs lets the CLI find the Homebrew compose/buildx plugins.
+  # credsStore makes `docker login` keep tokens in the macOS keychain.
+  # No currentContext: the colima context doesn't exist until `colima start`
+  # creates it (and switches to it), and naming a missing context makes every
+  # docker command fail.
+  ansible.builtin.copy:
+    dest: "{{ ansible_facts.env.HOME }}/.docker/config.json"
+    content: |
+      {
+        "credsStore": "osxkeychain",
+        "cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]
+      }
+    force: false
+    mode: "0600"
