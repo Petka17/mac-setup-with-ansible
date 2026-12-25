@@ -27,7 +27,7 @@ modified = "!${count}"
 staged = "+${count}"
 untracked = "?${count}"
 deleted = "✘${count}"
-stashed = "$${count}"
+stashed = '\$${count}'
 
 [cmd_duration]
 min_time = 2_000
