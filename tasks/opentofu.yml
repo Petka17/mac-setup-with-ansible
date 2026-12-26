@@ -1,0 +1,5 @@
+---
+- name: Install OpenTofu
+  community.general.homebrew:
+    name: opentofu
+    state: latest

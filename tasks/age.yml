@@ -1,0 +1,6 @@
+---
+- name: Install age
+  # File encryption: provides both `age` and `age-keygen`.
+  community.general.homebrew:
+    name: age
+    state: latest

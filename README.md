@@ -75,7 +75,7 @@ The Python version is pinned in three places that must agree: `python` in `dotfi
 
 ## Machine profiles & local vars
 
-Two profiles exist: `personal` (the default) and `work`. The work profile skips personal-only areas (pass/gnupg, ledger, grok, qmk, veracrypt, raspberry-pi-imager, exodus, aws, mac_apps) and installs a smaller browser set. Profile-scoped lists live in the committed `vars/personal.yml` and `vars/work.yml`.
+Two profiles exist: `personal` (the default) and `work`. The work profile skips personal-only areas (pass/gnupg, ledger, grok, qmk, veracrypt, raspberry-pi-imager, exodus, aws, opentofu, yc, age, mac_apps) and installs a smaller browser set. Profile-scoped lists live in the committed `vars/personal.yml` and `vars/work.yml`.
 
 Machine-scoped settings — which profile this box runs, plus your git identity (written to `~/.gitconfig.local`, which the stowed `.gitconfig` includes) — live in a gitignored `local.yml`. Once per machine, after cloning:
 
