@@ -1,0 +1,14 @@
+---
+- name: Install Yandex Cloud CLI (yc)
+  # The cask links yc into Homebrew's bin and generates its zsh completion, so
+  # no PATH or fpath setup is needed in the zsh dotfiles.
+  # greedy: let brew own updates for casks that mark themselves auto_updates
+  # (see tasks/browsers.yml) so cask handling stays uniform.
+  # sudo_password: a first install needs no root, but on upgrade the cask's
+  # `uninstall delete:` step removes the old version through sudo, which can't
+  # prompt from an Ansible task (see tasks/veracrypt.yml).
+  community.general.homebrew_cask:
+    name: yandex-cloud-cli
+    state: latest
+    greedy: true
+    sudo_password: "{{ sudo_password }}"

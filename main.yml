@@ -234,6 +234,21 @@
       tags: [aws]
       when: profile == 'personal'
 
+    - name: OpenTofu
+      ansible.builtin.import_tasks: tasks/opentofu.yml
+      tags: [opentofu]
+      when: profile == 'personal'
+
+    - name: Yandex Cloud CLI
+      ansible.builtin.import_tasks: tasks/yandex-cloud.yml
+      tags: [yc]
+      when: profile == 'personal'
+
+    - name: age
+      ansible.builtin.import_tasks: tasks/age.yml
+      tags: [age]
+      when: profile == 'personal'
+
     - name: Mac Apps
       ansible.builtin.import_tasks: tasks/mac_apps.yml
       tags: [mac_apps]
