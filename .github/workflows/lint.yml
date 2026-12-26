@@ -2,9 +2,9 @@
 name: Lint
 
 on:
-  # Direct pushes to master (this repo's usual workflow).
+  # Direct pushes to main (this repo's usual workflow).
   push:
-    branches: [master]
+    branches: [main]
   # Every pull request, on open and on every new commit — the branch filter
   # above applies only to the push trigger, not here.
   pull_request:
