@@ -7,13 +7,15 @@
 # No argument opens an fzf menu of the routes, so a single keybinding covers
 # everything while each route stays directly scriptable.
 #
-#   switch — pick an existing worktree, create-or-switch its tmux session
+#   switch — pick an existing worktree (main checkout and detached ones
+#            included), create-or-switch its tmux session
 #   new    — pick a local or remote branch, add a worktree for it, open a
 #            session; picking a remote branch creates a local branch tracking it
 #   branch — type a new branch name, add a worktree for it, open a session
-#   remove — pick a worktree, delete it (confirm if dirty) + kill its session
+#   remove — pick a worktree (detached ones included, main checkout not),
+#            delete it (confirm if work would be lost) + kill its session
 #
-# Meant to run from the MAIN repo checkout, inside tmux (see `bind C-g` in
+# Runs from any checkout of the repo, inside tmux (see `bind C-g` in
 # tmux.conf). Worktrees live next to the repo: <repo>.worktrees/<branch>,
 # where <repo> is the folder name up to the first dot. Sessions are named
 # "<repo>/<branch>" explicitly (rather than via sesh) so worktrees of
@@ -24,10 +26,12 @@
 
 set -e
 
-main_repo=$(git rev-parse --show-toplevel) || {
+git rev-parse --show-toplevel > /dev/null || {
   echo "not in a git repo" >&2
   exit 1
 }
+# Git always lists the main checkout first, whichever worktree we run from.
+main_repo=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 
 base=$(basename "$main_repo")
 base=${base%%.*}
@@ -63,34 +67,54 @@ connect() {
   tmux switch-client -t "=$1"
 }
 
-# Worktrees of this repo as "path<TAB>branch", main checkout excluded.
+# All worktrees of this repo, main checkout first, as "path<TAB>branch<TAB>head".
+# Branch is "-" when HEAD is detached.
 list_worktrees() {
-  git -C "$main_repo" worktree list --porcelain | awk -v main="$main_repo" '
-    /^worktree / { path = substr($0, 10) }
-    /^branch /   { br = substr($0, 8); sub("refs/heads/", "", br)
-                   if (path != main) printf "%s\t%s\n", path, br }'
+  git -C "$main_repo" worktree list --porcelain | awk '
+    /^worktree / { path = substr($0, 10); br = "-"; head = ""; bare = 0 }
+    /^HEAD /     { head = substr($2, 1, 7) }
+    /^branch /   { br = substr($0, 8); sub("refs/heads/", "", br) }
+    /^bare$/     { bare = 1 }
+    /^$/         { if (!bare) printf "%s\t%s\t%s\n", path, br, head }'
 }
 
-# Shared picker for switch/remove: shows branch, returns "path<TAB>branch".
+# Label worktrees as "directory  branch", with the branches lined up.
+label_worktrees() {
+  awk -F'\t' -v main="$main_repo" '
+    { path[NR] = $1; br[NR] = $2
+      dir[NR] = $1; sub(/.*\//, "", dir[NR])
+      note[NR] = $2 == "-" ? "detached at " $3 : $2
+      if ($1 == main) note[NR] = note[NR] " (main checkout)"
+      if (length(dir[NR]) > width) width = length(dir[NR]) }
+    END { row = "%-" (width + 2) "s\033[2m%s\033[0m\t%s\t%s\n"
+          for (i = 1; i <= NR; i++) printf row, dir[i], note[i], path[i], br[i] }'
+}
+
+# Shared picker for switch/remove: reads list_worktrees rows on stdin, returns
+# "path<TAB>branch".
 pick_worktree() {
-  local list
-  list=$(list_worktrees)
-  if [ -z "$list" ]; then
-    echo "no worktrees yet — create one first" >&2
-    sleep 1.5
-    exit 0
-  fi
-  awk -F'\t' '{ printf "%s\t%s\n", $2, $0 }' <<< "$list" | "${FZF[@]}" \
+  label_worktrees | "${FZF[@]}" \
     --delimiter=$'\t' --with-nth=1 --accept-nth=2,3 \
     --border-label " $1 "
 }
 
+# Session for the worktree at path $1 on branch $2 ("-" when detached).
+worktree_session() {
+  if [ "$1" = "$main_repo" ]; then
+    printf '%s' "$base"
+  elif [ "$2" = - ]; then
+    session_name "$(basename "$1")"
+  else
+    session_name "$2"
+  fi
+}
+
 do_switch() {
   local selected wt_path branch
-  selected=$(pick_worktree 'switch worktree')
+  selected=$(list_worktrees | pick_worktree 'switch worktree') || true
   [ -z "$selected" ] && exit 0
   IFS=$'\t' read -r wt_path branch <<< "$selected"
-  connect "$(session_name "$branch")" "$wt_path"
+  connect "$(worktree_session "$wt_path" "$branch")" "$wt_path"
 }
 
 # Branches a new worktree can be built on, as "name<TAB>kind<TAB>ref".
@@ -188,21 +212,37 @@ do_branch() {
 }
 
 do_remove() {
-  local selected wt_path branch session answer force=()
-  selected=$(pick_worktree 'remove worktree')
+  local list selected wt_path branch name session answer warning='' force=()
+  # The main checkout can't be removed, so don't offer it.
+  list=$(list_worktrees | awk -F'\t' -v main="$main_repo" '$1 != main')
+  if [ -z "$list" ]; then
+    echo "no worktrees yet — create one first" >&2
+    sleep 1.5
+    exit 0
+  fi
+  selected=$(pick_worktree 'remove worktree' <<< "$list") || true
   [ -z "$selected" ] && exit 0
   IFS=$'\t' read -r wt_path branch <<< "$selected"
+  name=$(basename "$wt_path")
 
   if [ -n "$(git -C "$wt_path" status --porcelain)" ]; then
-    answer=$(printf 'No\nYes — delete anyway\n' | "${FZF[@]}" \
-      --border-label " $branch has uncommitted changes — delete? ")
-    [[ $answer == Yes* ]] || exit 0
+    warning='uncommitted changes'
     force=(--force)
+  fi
+  # Commits made on a detached HEAD are on no branch, so removal orphans them.
+  if [ "$branch" = - ] \
+    && [ -n "$(git -C "$wt_path" rev-list -1 HEAD --not --branches --tags --remotes)" ]; then
+    warning="${warning:+$warning and }commits on no branch"
+  fi
+  if [ -n "$warning" ]; then
+    answer=$(printf 'No\nYes — delete anyway\n' | "${FZF[@]}" \
+      --border-label " $name has $warning — delete? ") || true
+    [[ $answer == Yes* ]] || exit 0
   fi
 
   # Removing the worktree we're currently in: move the client to the main
   # repo's session first so kill-session doesn't yank the popup away.
-  session=$(session_name "$branch")
+  session=$(worktree_session "$wt_path" "$branch")
   if [ -n "${TMUX:-}" ] && [ "$(tmux display-message -p '#S')" = "$session" ]; then
     connect "$base" "$main_repo"
   fi
