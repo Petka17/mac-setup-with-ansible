@@ -2,10 +2,12 @@
 
 # sesh picker. Works both inside and outside tmux: `sesh connect` attaches when
 # outside tmux and switch-clients when already inside. Lists active sessions +
-# ~/code/*/* projects + the extra dirs from ~/.config/sesh-extra-dirs.
+# ~/code/*/* and ~/.m/.repos/* projects + the extra dirs from
+# ~/.config/sesh-extra-dirs.
 #
-# The list is curated (not zoxide history): every ~/code/*/* project plus a
-# few pinned destinations, deduped against the sessions already running. Each
+# The list is curated (not zoxide history): every ~/code/*/* and
+# ~/.m/.repos/* project plus a few pinned destinations, deduped against each
+# other and the sessions already running. Each
 # line is "<display>\t<connect-target>" — fzf shows the label (folder icon, and
 # ~/code/ hidden so projects read as owner/repo) while `sesh connect` receives
 # the real path. Connect by path lets the sesh.toml [[wildcard]] set up windows.
@@ -38,16 +40,18 @@ picker_list() {
     printf '%s\t%s\n' "$line" "$line"
   done
 
-  # Paths already backing a session — skip these below to avoid duplicates.
-  local active
-  active=$(sesh list -t --json | jq -r '.[].Path')
+  # Paths already backing a session, plus those printed below as we go — an
+  # extra dir may also sit in a scanned folder. Skipped to avoid duplicates.
+  local seen
+  seen=$(sesh list -t --json | jq -r '.[].Path')
 
   local dir label
-  for dir in ~/code/*/*/ "${EXTRA_DIRS[@]}"; do
-    [ -d "$dir" ] || continue                  # unmatched glob / missing extra
-    dir=${dir%/}                               # strip trailing slash
-    [[ $dir == *.worktrees ]] && continue      # worktrees have their own picker
-    grep -qxF "$dir" <<< "$active" && continue # already an active session
+  for dir in ~/code/*/*/ ~/.m/.repos/*/ "${EXTRA_DIRS[@]}"; do
+    [ -d "$dir" ] || continue                # unmatched glob / missing extra
+    dir=${dir%/}                             # strip trailing slash
+    [[ $dir == *.worktrees ]] && continue    # worktrees have their own picker
+    grep -qxF "$dir" <<< "$seen" && continue # active session / already listed
+    seen+=$'\n'$dir
     if [[ $dir == "$HOME"/code/* ]]; then
       label=${dir#"$HOME"/code/} # hide ~/code → owner/repo
     elif [[ $dir == "$HOME"/* ]]; then
