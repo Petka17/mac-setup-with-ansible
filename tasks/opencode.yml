@@ -6,7 +6,7 @@
 - name: Trust opencode formula
   ansible.builtin.import_tasks: brew_trust.yml
   vars:
-    brew_trust_formula: anomalyco/tap/opencode
+    brew_trust_name: anomalyco/tap/opencode
 
 - name: Install Opencode
   # Fully qualified name: the anomalyco tap shadows homebrew-core's `opencode`

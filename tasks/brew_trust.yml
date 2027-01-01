@@ -1,7 +1,9 @@
 ---
-# Homebrew refuses to load formulae from non-official taps until they are
-# trusted. Trust a single formula (not the whole tap) so anything else added
-# to the tap later still needs an explicit decision.
+# Homebrew refuses to load formulae and casks from non-official taps until
+# they are trusted. Trust a single item (not the whole tap) so anything else
+# added to the tap later still needs an explicit decision.
+# Vars: brew_trust_name (fully qualified), brew_trust_type (formula | cask,
+# default formula).
 - name: Read Homebrew trust list
   ansible.builtin.command: brew trust --json=v1
   register: brew_trust_list
@@ -9,7 +11,9 @@
   # Read-only probe: run it in --check too, so the task below can decide.
   check_mode: false
 
-- name: Trust {{ brew_trust_formula }}
-  ansible.builtin.command: brew trust --formula {{ brew_trust_formula }}
+- name: Trust {{ brew_trust_name }}
+  ansible.builtin.command: brew trust --{{ brew_trust_type | default('formula') }} {{ brew_trust_name }}
   changed_when: false
-  when: brew_trust_formula not in (brew_trust_list.stdout | from_json).formulae
+  when: >-
+    brew_trust_name not in (brew_trust_list.stdout | from_json)[
+      'casks' if brew_trust_type | default('formula') == 'cask' else 'formulae']
