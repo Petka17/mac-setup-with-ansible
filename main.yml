@@ -219,6 +219,11 @@
       tags: [exodus]
       when: profile == 'personal'
 
+    - name: Switchblade
+      ansible.builtin.import_tasks: tasks/switchblade.yml
+      tags: [switchblade]
+      when: profile == 'personal'
+
     - name: Yandex Telemost
       ansible.builtin.import_tasks: tasks/yandex-telemost.yml
       tags: [telemost]
