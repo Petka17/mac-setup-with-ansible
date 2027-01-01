@@ -1,0 +1,18 @@
+---
+- name: Tap anomalyco/tap
+  community.general.homebrew_tap:
+    name: anomalyco/tap
+
+- name: Trust blood formula
+  ansible.builtin.import_tasks: brew_trust.yml
+  vars:
+    brew_trust_formula: anomalyco/tap/blood
+
+- name: Install Blood
+  # The Blood compiler and toolchain (https://blood-lang.org). Linking programs
+  # needs Clang from the Xcode Command Line Tools, which Homebrew already
+  # requires. Upgrade through this task rather than `blood update`, so Homebrew
+  # stays the owner of the install.
+  community.general.homebrew:
+    name: anomalyco/tap/blood
+    state: latest
