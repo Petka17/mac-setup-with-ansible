@@ -141,6 +141,11 @@
       ansible.builtin.import_tasks: tasks/opencode.yml
       tags: [opencode]
 
+    - name: Blood
+      ansible.builtin.import_tasks: tasks/blood.yml
+      tags: [blood]
+      when: profile == 'personal'
+
     - name: Ollama
       ansible.builtin.import_tasks: tasks/ollama.yml
       tags: [ollama]
