@@ -1,10 +1,10 @@
 # sesh — smart tmux session manager. https://github.com/joshmedeski/sesh
 #
-# The picker list is built by sesh-picker.sh, which scans ~/code/*/* and adds a
-# few pinned paths (~/.config/sesh-extra-dirs, from sesh_extra_dirs in
+# The picker list is built by sesh-picker.sh, which scans ~/code/*/* and
+# ~/.m/.repos/* and adds a few pinned paths (~/.config/sesh-extra-dirs, from sesh_extra_dirs in
 # local.yml) — not zoxide history. The
-# [[wildcard]] below is what makes a path-based `sesh connect` open the project
-# window layout, so keep it in sync with that scan pattern.
+# [[wildcard]]s below are what make a path-based `sesh connect` open the project
+# window layout, so keep them in sync with those scan patterns.
 
 [default_session]
 preview_command = "eza --all --git --icons --color=always {}"
@@ -21,10 +21,20 @@ pattern = "~/code/*/*"
 startup_command = "tmux select-window -t editor && exit"
 windows = ["editor", "term", "server", "tests", "agent"]
 
-# Worktrees (see worktree-picker.sh) are one level deeper than the pattern
+[[wildcard]]
+pattern = "~/.m/.repos/*"
+startup_command = "tmux select-window -t editor && exit"
+windows = ["editor", "term", "server", "tests", "agent"]
+
+# Worktrees (see worktree-picker.sh) are one level deeper than the patterns
 # above; same layout. The script renames the session right after creation.
 [[wildcard]]
 pattern = "~/code/*/*.worktrees/*"
+startup_command = "tmux select-window -t editor && exit"
+windows = ["editor", "term", "server", "tests", "agent"]
+
+[[wildcard]]
+pattern = "~/.m/.repos/*.worktrees/*"
 startup_command = "tmux select-window -t editor && exit"
 windows = ["editor", "term", "server", "tests", "agent"]
 
