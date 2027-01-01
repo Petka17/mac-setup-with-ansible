@@ -1,4 +1,5 @@
 ctrl + alt - p : ~/.local/bin/pass.sh
+ctrl + alt - o : ~/.local/bin/pass-new.sh
 # F20 from the Corne's Monitor layer. skhd gives the f1-f20 names an implicit
 # fn modifier, but the Corne's F20 arrives without it, so bind the raw keycode
 # (0x5A) too.
