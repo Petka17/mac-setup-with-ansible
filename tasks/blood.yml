@@ -6,7 +6,7 @@
 - name: Trust blood formula
   ansible.builtin.import_tasks: brew_trust.yml
   vars:
-    brew_trust_formula: anomalyco/tap/blood
+    brew_trust_name: anomalyco/tap/blood
 
 - name: Install Blood
   # The Blood compiler and toolchain (https://blood-lang.org). Linking programs

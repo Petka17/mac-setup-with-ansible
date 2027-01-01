@@ -1,71 +1,18 @@
 ---
-# No Homebrew cask exists for Switchblade yet, so the DMG is installed
-# directly. If one lands (https://github.com/anomalyco/switchblade/issues/220),
-# replace this with a homebrew_cask task.
-# To upgrade, bump the version and the macos-arm64 .dmg hash (published as a
-# .sha256 file next to the DMG on the GitHub release).
-# Between bumps the in-app updater keeps it current; this task only
-# reinstalls when the installed version is older than the pinned one.
-- name: Set Switchblade release pin
-  ansible.builtin.set_fact:
-    switchblade_version: "0.1.3"
-    switchblade_dmg_sha256: "e76c158183d2c3a40c91459aa2c5eb68b12b089b4556a2186cf13360b5572201"
+- name: Tap anomalyco/tap
+  community.general.homebrew_tap:
+    name: anomalyco/tap
 
-- name: Read installed Switchblade version
-  ansible.builtin.command:
-    cmd: defaults read /Applications/Switchblade.app/Contents/Info.plist CFBundleShortVersionString
-  register: switchblade_installed
-  changed_when: false
-  # Read-only probe: run it in --check too, so the task below can decide.
-  check_mode: false
-  failed_when: false
+- name: Trust Switchblade cask
+  ansible.builtin.import_tasks: brew_trust.yml
+  vars:
+    brew_trust_type: cask
+    brew_trust_name: anomalyco/tap/switchblade
 
-- name: Install Switchblade {{ switchblade_version }}
-  when: >-
-    switchblade_installed.rc != 0
-    or switchblade_installed.stdout is version(switchblade_version, '<')
-  block:
-    - name: Create Switchblade download dir
-      ansible.builtin.tempfile:
-        state: directory
-        suffix: switchblade
-      register: switchblade_tmp
-
-    - name: Download Switchblade DMG
-      ansible.builtin.get_url:
-        url: "https://github.com/anomalyco/switchblade/releases/download/\
-          v{{ switchblade_version }}/Switchblade-{{ switchblade_version }}-macos-arm64.dmg"
-        dest: "{{ switchblade_tmp.path }}/switchblade.dmg"
-        checksum: "sha256:{{ switchblade_dmg_sha256 }}"
-        mode: "0644"
-
-    - name: Mount Switchblade DMG
-      ansible.builtin.command:
-        cmd: >-
-          hdiutil attach -nobrowse -readonly
-          -mountpoint {{ switchblade_tmp.path }}/mnt {{ switchblade_tmp.path }}/switchblade.dmg
-      changed_when: true
-
-    - name: Remove old Switchblade.app
-      ansible.builtin.file:
-        path: /Applications/Switchblade.app
-        state: absent
-
-    - name: Copy Switchblade.app to /Applications
-      ansible.builtin.command:
-        cmd: ditto {{ switchblade_tmp.path }}/mnt/Switchblade.app /Applications/Switchblade.app
-      changed_when: true
-
-  always:
-    - name: Unmount Switchblade DMG
-      ansible.builtin.command:
-        cmd: hdiutil detach {{ switchblade_tmp.path }}/mnt
-      changed_when: true
-      failed_when: false
-      when: switchblade_tmp.path is defined
-
-    - name: Remove Switchblade download dir
-      ansible.builtin.file:
-        path: "{{ switchblade_tmp.path }}"
-        state: absent
-      when: switchblade_tmp.path is defined
+- name: Install Switchblade
+  # greedy: the cask marks itself auto_updates (see tasks/browsers.yml) so
+  # cask handling stays uniform.
+  community.general.homebrew_cask:
+    name: anomalyco/tap/switchblade
+    state: latest
+    greedy: true
