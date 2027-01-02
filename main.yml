@@ -229,6 +229,11 @@
       tags: [switchblade]
       when: profile == 'personal'
 
+    - name: Hex
+      ansible.builtin.import_tasks: tasks/hex.yml
+      tags: [hex]
+      when: profile == 'personal'
+
     - name: Yandex Telemost
       ansible.builtin.import_tasks: tasks/yandex-telemost.yml
       tags: [telemost]

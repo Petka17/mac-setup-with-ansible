@@ -1,0 +1,10 @@
+---
+- name: Install Hex
+  # Official homebrew/cask name. Bare `hex` is not this app, and the
+  # anomalyco/tap cask would need a tap + brew trust for no gain.
+  # greedy: the cask marks itself auto_updates (see tasks/browsers.yml) so
+  # cask handling stays uniform.
+  community.general.homebrew_cask:
+    name: anomaly-hex
+    state: latest
+    greedy: true
